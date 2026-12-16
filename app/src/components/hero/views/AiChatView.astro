@@ -1,0 +1,58 @@
+---
+import { FileSpreadsheet, Search, Sparkles } from '@lucide/astro';
+---
+
+<div class="demo-view demo-view--chat">
+  <aside class="chat-sidebar">
+    <label>
+      <Search size={14} />
+      <span>Search chats</span>
+    </label>
+    <strong>Running</strong>
+    <span class="is-active">Import measurement table</span>
+    <strong>Favorites</strong>
+    <span>Weekly summary</span>
+    <span>Alarm rules</span>
+    <strong>Earlier</strong>
+    <span>October metrics</span>
+  </aside>
+  <div class="chat-main">
+    <header>
+      <div>
+        <span class="agent-orb">B</span>
+        <div>
+          <strong>Builder</strong>
+          <small>Local synthetic conversation</small>
+        </div>
+      </div>
+      <span class="demo-presence">Ready</span>
+    </header>
+    <div class="chat-flow">
+      <article class="chat-user">
+        <p>Turn this measurement sheet into tracked issues and show me the field mapping first.</p>
+        <span>
+          <FileSpreadsheet size={16} /> measurement-points.xlsx
+        </span>
+      </article>
+      <article class="chat-agent">
+        <span class="agent-orb">
+          <Sparkles size={14} />
+        </span>
+        <div>
+          <p>I found 12 rows and mapped the two source fields below.</p>
+          <div class="mapping">
+            <span>Subject</span>
+            <b>→</b>
+            <span>Issue title</span>
+            <span>Urgency</span>
+            <b>→</b>
+            <span>Priority</span>
+          </div>
+          <button type="button" tabindex="-1">
+            Preview 12 issues
+          </button>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>

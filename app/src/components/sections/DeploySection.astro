@@ -1,0 +1,49 @@
+---
+// S10 · C-OSS-01 head + C-OSS-02 deploy list (5 rows, mono command, "Recommended" badge, arrow
+// nudge on hover/focus). Split 1 : 2 from 1024 px, single column below.
+// Auftrag 019: rows link to the deploy pages and the managed-instance anchor (data/routes.ts).
+import { ArrowRight } from '@lucide/astro';
+import NavLink from '../primitives/NavLink.astro';
+import Eyebrow from './Eyebrow.astro';
+import { deployOptions } from './content';
+
+const slug = (value: string) => value.toLowerCase().replaceAll(' ', '-');
+---
+
+<section
+  id="deploy"
+  class="section section--deploy"
+  aria-labelledby="deploy-title"
+  data-section="deploy"
+>
+  <div class="section-container deploy">
+    <div class="deploy__intro reveal">
+      <Eyebrow text="Deploy" />
+      <h2 id="deploy-title" class="section-title">
+        Hosted for you,
+        <br />
+        or on your
+        <br />
+        own server
+      </h2>
+      <p class="section-lead">
+        Start on a one-click platform, or run a single command on your own machine. Your data stays
+        where you put it.
+      </p>
+    </div>
+    <ul class="deploy__list reveal">
+      {deployOptions.map((option) => (
+        <li>
+          <NavLink id={`deploy-${slug(option.title)}`} class="deploy-row">
+            <span class="deploy-row__title">
+              <h3>{option.title}</h3>
+              {option.badge && <span class="deploy-row__badge">{option.badge}</span>}
+            </span>
+            <code class="deploy-row__command">{option.command}</code>
+            <ArrowRight size={16} aria-hidden="true" class="deploy-row__arrow" />
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

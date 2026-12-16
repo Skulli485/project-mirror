@@ -1,0 +1,56 @@
+---
+// Auftrag 019: hero of a public subpage – kicker, H1, lead, actions, optional demonstration notice,
+// then either a product figure (reused demo) or a Mira vignette beside the copy.
+// Auftrag 020 (VD-019-01): a demo hero is a two-column split from 1024 px – copy left, figure right
+// (reference p-006/p-014: copy ≈ 451 px, figure ≈ 613 px in the 1136-px band); below 1024 px the
+// figure follows the copy. When the breadcrumb already names the page, it serves as the kicker
+// (reference "Features / Docs ——") and the eyebrow is omitted (`kicker` empty).
+import { ArrowRight, Info } from '@lucide/astro';
+import type { MarketingPage } from '../../data/page-model.ts';
+import Vignette from '../art/Vignette.astro';
+import Eyebrow from '../sections/Eyebrow.astro';
+import DemoFigure from './DemoFigure.astro';
+
+interface Props {
+  hero: MarketingPage['hero'];
+  /** Show the eyebrow kicker (default true). */
+  kicker?: boolean;
+}
+const { hero, kicker = true } = Astro.props;
+---
+
+<header class:list={['page-hero', { 'page-hero--demo': hero.demo, 'page-hero--art': hero.art }]}>
+  <div class="section-container page-hero__inner">
+    <div class="page-hero__copy">
+      {kicker && <Eyebrow text={hero.kicker} />}
+      <h1 class="page-hero__title">{hero.title}</h1>
+      <p class="page-hero__lead">{hero.lead}</p>
+      {hero.actions.length > 0 && (
+        <div class="page-hero__actions">
+          {hero.actions.map((action) => (
+            <a class={`button button--${action.variant}`} href={action.href}>
+              {action.variant === 'primary' ? <span>{action.label}</span> : action.label}
+              {action.variant === 'inverse' && <ArrowRight size={16} aria-hidden="true" />}
+            </a>
+          ))}
+        </div>
+      )}
+      {hero.notice && (
+        <p class="demo-notice" role="note">
+          <Info size={16} aria-hidden="true" />
+          <span>{hero.notice}</span>
+        </p>
+      )}
+    </div>
+    {hero.art && !hero.demo && (
+      <div class="page-hero__art">
+        <Vignette name={hero.art} class="mascot--page" />
+      </div>
+    )}
+    {hero.demo && (
+      <div class="page-hero__figure">
+        <DemoFigure demo={hero.demo} size="wide" />
+      </div>
+    )}
+  </div>
+</header>

@@ -1,0 +1,55 @@
+---
+import NavLink from '../primitives/NavLink.astro';
+// S08 · C-WHO-01 head, C-WHO-02 six work-order slips hung from a rail, C-WHO-03 plan banner.
+// Slips: 176 px, paper tone, slight rotation, torn bottom edge (CSS mask), mono metadata + stamp.
+import { ArrowRight } from '@lucide/astro';
+import Vignette from '../art/Vignette.astro';
+import SectionHead from './SectionHead.astro';
+import { workOrders } from './content';
+---
+
+<section class="section section--who" aria-labelledby="who-title" data-section="who">
+  <div class="section-container">
+    <SectionHead
+      id="who-title"
+      kicker="Who it's for"
+      title={['Routine work goes', 'to an agent, in any team']}
+      lead="An agent drafts the text, sorts the request or prepares the weekly report. You check the result on the board."
+    />
+    <div class="slip-rail reveal">
+      <Vignette name="audience" />
+      <Vignette name="watcher" />
+      <ul class="slip-rail__list">
+        {workOrders.map((order) => (
+          <li class="slip" data-tone={order.tone}>
+            <span class="slip__meta">Work order · {order.id}</span>
+            <h3 class="slip__title">{order.team}</h3>
+            <dl class="slip__facts">
+              <div>
+                <dt>Agent</dt>
+                <dd>{order.agent}</dd>
+              </div>
+              <div>
+                <dt>Starts</dt>
+                <dd>{order.start}</dd>
+              </div>
+            </dl>
+            <p class="slip__text">{order.text}</p>
+            <span class="slip__stamp">{order.stamp}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="plan-banner reveal">
+      <span class="plan-banner__badge">Pro</span>
+      <span class="plan-banner__text">
+        <strong>One flat price for the whole team.</strong> Add as many people and agents as you
+        need.
+      </span>
+      <NavLink id="pricing" class="button button--inverse plan-banner__cta">
+        See the plan
+        <ArrowRight size={16} aria-hidden="true" />
+      </NavLink>
+    </p>
+  </div>
+</section>

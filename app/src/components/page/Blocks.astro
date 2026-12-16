@@ -1,0 +1,303 @@
+---
+// Auftrag 019: renders the typed section blocks of the shared page model (data/page-model.ts).
+// One renderer for every marketing-type page, so feature, pricing, compare, use-case and deploy
+// pages differ only in data. Alternating band backgrounds follow the homepage rhythm.
+import { ArrowRight, Check, Minus } from '@lucide/astro';
+import type { Block } from '../../data/page-model.ts';
+import { pageInfo } from '../../data/pages.ts';
+import Avatar from '../sections/Avatar.astro';
+import Eyebrow from '../sections/Eyebrow.astro';
+import BlockIcon from './BlockIcon.astro';
+import DemoFigure from './DemoFigure.astro';
+
+interface Props {
+  blocks: readonly Block[];
+  /** Prefix for generated ids (tabs, headings); unique per page. */
+  prefix: string;
+  /** Sections rendered before these blocks, so the band rhythm continues (default 0). */
+  bandOffset?: number;
+}
+const { blocks, prefix, bandOffset = 0 } = Astro.props;
+const headingId = (index: number) => `${prefix}-block-${index}`;
+---
+
+{blocks.map((block, index) => {
+  const band = (index + bandOffset) % 2 === 1;
+  const sectionClass = [
+    'section',
+    'page-block',
+    `page-block--${block.kind}`,
+    { 'section--band': band },
+  ];
+  if (block.kind === 'quote') {
+    return (
+      <section class:list={sectionClass} aria-label="Quote">
+        <figure class="section-container page-quote reveal">
+          <blockquote>
+            <p>{block.text}</p>
+          </blockquote>
+          <figcaption>
+            <Avatar initials={block.initials} size={36} />
+            <span>
+              <strong>{block.name}</strong>
+              <span>{block.role}</span>
+            </span>
+          </figcaption>
+        </figure>
+      </section>
+    );
+  }
+  return (
+    <section class:list={sectionClass} id={block.id} aria-labelledby={headingId(index)}>
+      <div class="section-container">
+        {block.kind === 'split' ? (
+          <div class:list={['page-split', { 'page-split--reverse': block.reverse }]}>
+            <div class="page-split__copy reveal">
+              <Eyebrow text={block.eyebrow} />
+              <h2 id={headingId(index)} class="page-block__title">
+                {block.title}
+              </h2>
+              <p class="page-block__lead">{block.text}</p>
+              {block.points && (
+                <ul class="page-points">
+                  {block.points.map((point) => (
+                    <li>
+                      <Check size={16} aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {block.link && (
+                <p class="page-split__link">
+                  <a class="text-link" href={pageInfo(block.link).route}>
+                    {pageInfo(block.link).label}
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </a>
+                </p>
+              )}
+            </div>
+            <div class="page-split__media reveal">
+              {block.demo && <DemoFigure demo={block.demo} />}
+              {block.code && <pre
+                class="code-block"
+                tabindex="0"
+                aria-label={`${block.title}: example`}
+              >
+                    <code>{block.code.join('\n')}</code>
+                  </pre>}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div class="page-block__head reveal">
+              {'eyebrow' in block && block.eyebrow && <Eyebrow text={block.eyebrow} />}
+              <h2 id={headingId(index)} class="page-block__title">
+                {block.title}
+              </h2>
+              {'lead' in block && block.lead && <p class="page-block__lead">{block.lead}</p>}
+            </div>
+
+            {block.kind === 'grid' && (
+              <ul class="page-grid">
+                {block.items.map((item) => (
+                  <li class="page-card reveal">
+                    <BlockIcon icon={item.icon} />
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {block.kind === 'table' && (
+              <div class="page-table reveal">
+                <div
+                  class="page-table__scroll"
+                  tabindex="0"
+                  role="region"
+                  aria-label={`${block.title} (scrollable table)`}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        {block.columns.map((column, columnIndex) =>
+                          columnIndex === 0 && column === '' ? (
+                            <td />
+                          ) : (
+                            <th scope="col">{column}</th>
+                          ),
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {block.rows.map((row) => (
+                        <tr>
+                          {row.map((cell, cellIndex) => {
+                            const content =
+                              typeof cell === 'boolean' ? (
+                                cell ? (
+                                  <>
+                                    <Check size={16} aria-hidden="true" class="page-table__yes" />
+                                    <span class="sr-only">Yes</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Minus size={16} aria-hidden="true" class="page-table__no" />
+                                    <span class="sr-only">No</span>
+                                  </>
+                                )
+                              ) : (
+                                cell
+                              );
+                            return cellIndex === 0 ? (
+                              <th scope="row">{content}</th>
+                            ) : (
+                              <td>{content}</td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {block.note && <p class="page-note">{block.note}</p>}
+              </div>
+            )}
+
+            {block.kind === 'steps' && (
+              <>
+                <ol class="page-steps">
+                  {block.steps.map((step, stepIndex) => (
+                    <li class="page-step reveal">
+                      <span class="page-step__number" aria-hidden="true">
+                        {String(stepIndex + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <h3>{step.title}</h3>
+                        <p>{step.text}</p>
+                        {step.code && <pre
+                          class="code-block"
+                          tabindex="0"
+                          aria-label={`${step.title}: example command`}
+                        >
+                              <code>{step.code.join('\n')}</code>
+                            </pre>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                {block.note && <p class="page-note">{block.note}</p>}
+              </>
+            )}
+
+            {block.kind === 'plans' && (
+              <ul class="page-plans">
+                {block.plans.map((plan) => (
+                  <li class:list={['page-plan reveal', { 'page-plan--highlight': plan.highlight }]}>
+                    <h3>{plan.name}</h3>
+                    <p class="page-plan__price">
+                      <strong>{plan.price}</strong>
+                      <span>{plan.period}</span>
+                    </p>
+                    <p class="page-plan__summary">{plan.summary}</p>
+                    <ul>
+                      {plan.features.map((feature) => (
+                        <li>
+                          <Check size={15} aria-hidden="true" />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="page-plan__demo">Demo plan · no sign-up</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {block.kind === 'tabs' && (
+              <div class="page-tabs reveal" data-tabs>
+                <div
+                  class="page-tabs__list"
+                  role="tablist"
+                  aria-labelledby={headingId(index)}
+                  hidden
+                >
+                  {block.tabs.map((tab, tabIndex) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`${headingId(index)}-tab-${tabIndex}`}
+                      aria-controls={`${headingId(index)}-panel-${tabIndex}`}
+                      aria-selected={tabIndex === 0 ? 'true' : 'false'}
+                      tabindex={tabIndex === 0 ? 0 : -1}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                {block.tabs.map((tab, tabIndex) => (
+                  <div
+                    class="page-tabs__panel"
+                    role="tabpanel"
+                    id={`${headingId(index)}-panel-${tabIndex}`}
+                    aria-labelledby={`${headingId(index)}-tab-${tabIndex}`}
+                    tabindex="0"
+                  >
+                    <h3>{tab.title}</h3>
+                    <p>{tab.text}</p>
+                    {tab.points && (
+                      <ul class="page-points">
+                        {tab.points.map((point) => (
+                          <li>
+                            <Check size={16} aria-hidden="true" />
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {tab.code && <pre
+                      class="code-block"
+                      tabindex="0"
+                      aria-label={`${tab.title}: example`}
+                    >
+                          <code>{tab.code.join('\n')}</code>
+                        </pre>}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {block.kind === 'cards' && (
+              <ul class="page-links">
+                {block.routes.map((route) => {
+                  const info = pageInfo(route);
+                  return (
+                    <li class="reveal">
+                      <a class="page-link-card" href={route}>
+                        <strong>{info.label}</strong>
+                        <span>{info.summary}</span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {block.kind === 'faq' && (
+              <div class="page-faq">
+                {block.items.map((item) => (
+                  <details class="reveal">
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+})}

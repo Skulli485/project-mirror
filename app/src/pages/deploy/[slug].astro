@@ -1,0 +1,16 @@
+---
+// P-028…P-031: deployment guides (T-DEPLOY), data in src/data/deploy.ts.
+import type { GetStaticPaths } from 'astro';
+import MarketingPage from '../../components/page/MarketingPage.astro';
+import { deployPages } from '../../data/deploy.ts';
+
+export const getStaticPaths = (() =>
+  deployPages.map((page) => ({
+    params: { slug: page.route.replace('/deploy/', '') },
+    props: { page },
+  }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<MarketingPage {page} />

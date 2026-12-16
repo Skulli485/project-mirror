@@ -1,0 +1,36 @@
+---
+import { Funnel, Plus } from '@lucide/astro';
+import { issues, statusOrder } from '../demo-data';
+import BoardOptionsPanel from './BoardOptionsPanel.astro';
+import IssueCard from './IssueCard.astro';
+const visibleStatuses = statusOrder.slice(0, 4);
+---
+
+<div class="demo-view demo-view--board">
+  <div class="demo-toolbar">
+    <strong>Product board</strong>
+    <span>
+      <Funnel size={14} /> Active work
+    </span>
+    <button type="button" tabindex="-1">
+      <Plus size={14} /> New view
+    </button>
+  </div>
+  <div class="board-grid">
+    {visibleStatuses.map((status) => {
+      const cards = issues.filter((issue) => issue.status === status);
+      return (
+        <section class="board-column">
+          <h3>
+            {status}
+            <span>{cards.length}</span>
+          </h3>
+          {cards.map((issue) => (
+            <IssueCard issue={issue} />
+          ))}
+        </section>
+      );
+    })}
+  </div>
+  <BoardOptionsPanel />
+</div>

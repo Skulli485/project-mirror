@@ -1,0 +1,738 @@
+{
+  "$schema": "project-mirror/design-tokens/v1 (own format, inspired by W3C Design Tokens: $value/$type)",
+  "meta": {
+    "project": "Project Mirror",
+    "description": "Semantic design tokens of Project Mirror. Source for app/src/styles/tokens.css (npm run tokens). Values were derived during the design-forensics phase from measurements of the publicly rendered reference website (computed styles and geometry); names are Project Mirror's own. Per-token measurement provenance and the raw measurements are kept in the private development repository and are not published.",
+    "statusLegend": {
+      "MEASURED": "Wert 1:1 gerendert gemessen (getComputedStyle / Geometrie)",
+      "INFERRED": "aus Messreihen abgeleitet (z. B. Formel, Rundung, Rolle)",
+      "UNVERIFIED": "nicht belastbar gemessen",
+      "NOT APPLICABLE": "nicht zutreffend"
+    },
+    "tokenCount": 133
+  },
+  "color": {
+    "$type": "color",
+    "bg": {
+      "page": {
+        "light": "rgb(253 253 254)",
+        "dark": "rgb(8 9 10)",
+        "status": "MEASURED"
+      },
+      "header": {
+        "light": "oklab(0.9943 0.0004 -0.0012 / 0.7)",
+        "dark": "oklab(0.1389 -0.0012 -0.0027 / 0.7)",
+        "status": "MEASURED"
+      },
+      "band": {
+        "light": "oklab(0.9759 -0.0003 0.0013 / 0.4)",
+        "dark": "oklab(0.1955 -0.0004 -0.0043 / 0.4)",
+        "status": "MEASURED"
+      },
+      "surface": {
+        "light": "rgb(255 255 255)",
+        "dark": "rgb(14 15 17)",
+        "status": "MEASURED"
+      },
+      "surface-translucent": {
+        "light": "rgb(255 255 255)",
+        "dark": "oklab(0.2223 0.0001 -0.0060 / 0.8)",
+        "status": "MEASURED"
+      },
+      "muted": {
+        "light": "rgb(240 240 239)",
+        "dark": "rgb(26 27 30)",
+        "status": "MEASURED"
+      },
+      "subtle": {
+        "light": "rgb(247 247 246)",
+        "dark": "rgb(20 21 23)",
+        "status": "MEASURED"
+      },
+      "inverse": {
+        "light": "rgb(19 20 23)",
+        "dark": "rgb(247 248 248)",
+        "status": "MEASURED"
+      }
+    },
+    "text": {
+      "primary": {
+        "light": "rgb(19 20 23)",
+        "dark": "rgb(247 248 248)",
+        "status": "MEASURED"
+      },
+      "secondary": {
+        "light": "rgb(60 65 73)",
+        "dark": "rgb(208 214 224)",
+        "status": "MEASURED"
+      },
+      "tertiary": {
+        "light": "rgb(92 96 104)",
+        "dark": "rgb(138 143 152)",
+        "status": "MEASURED"
+      },
+      "quaternary": {
+        "light": "rgb(112 116 124)",
+        "dark": "rgb(120 124 132)",
+        "status": "MEASURED"
+      },
+      "on-inverse": {
+        "light": "rgb(251 251 250)",
+        "dark": "rgb(8 9 10)",
+        "status": "MEASURED"
+      },
+      "hero-line2": {
+        "light": "rgb(19 20 23 / 0.78)",
+        "dark": "rgb(247 248 248 / 0.78)",
+        "status": "INFERRED (oklab-Werte in sRGB-Primärtext + Alpha übersetzt)"
+      },
+      "on-cta": {
+        "light": "rgb(46 30 1)",
+        "dark": "rgb(46 30 1)",
+        "status": "MEASURED"
+      },
+      "fixed-dark": {
+        "light": "rgb(22 23 26)",
+        "dark": "rgb(22 23 26)",
+        "status": "MEASURED"
+      }
+    },
+    "border": {
+      "hairline": {
+        "light": "rgb(19 20 23 / 0.08)",
+        "dark": "rgb(255 255 255 / 0.07)",
+        "status": "MEASURED"
+      },
+      "strong": {
+        "light": "rgb(19 20 23 / 0.14)",
+        "dark": "rgb(255 255 255 / 0.12)",
+        "status": "MEASURED"
+      }
+    },
+    "focus": {
+      "ring": {
+        "light": "rgb(94 106 210)",
+        "dark": null,
+        "status": "MEASURED (Light, ≈) / UNVERIFIED (Dark)"
+      }
+    },
+    "accent": {
+      "ember": {
+        "light": "rgb(184 66 26)",
+        "dark": "rgb(242 104 60)",
+        "status": "MEASURED"
+      },
+      "violet": {
+        "light": "rgb(74 58 167)",
+        "dark": "rgb(144 133 233)",
+        "status": "MEASURED"
+      },
+      "indigo": {
+        "light": "rgb(79 91 196)",
+        "dark": "rgb(124 133 224)",
+        "status": "MEASURED"
+      },
+      "jade": {
+        "light": "rgb(27 175 122)",
+        "dark": "rgb(25 158 112)",
+        "status": "MEASURED"
+      },
+      "gold-text": {
+        "light": "rgb(143 93 4)",
+        "dark": "rgb(243 185 76)",
+        "status": "MEASURED"
+      }
+    },
+    "signal": {
+      "$description": "theme-unabhängige Status-/Prioritätsfarben der Produktdemo",
+      "green": {
+        "$value": "rgb(34 197 94)",
+        "status": "MEASURED"
+      },
+      "orange": {
+        "$value": "rgb(249 115 22)",
+        "status": "MEASURED"
+      },
+      "amber": {
+        "$value": "rgb(245 158 11)",
+        "status": "MEASURED"
+      },
+      "yellow": {
+        "$value": "rgb(234 179 8)",
+        "status": "MEASURED"
+      },
+      "violet": {
+        "$value": "rgb(139 92 246)",
+        "status": "MEASURED"
+      },
+      "purple": {
+        "$value": "rgb(168 85 247)",
+        "status": "MEASURED"
+      },
+      "red": {
+        "$value": "rgb(239 68 68)",
+        "status": "MEASURED"
+      },
+      "indigo": {
+        "$value": "rgb(99 102 241)",
+        "status": "MEASURED"
+      },
+      "blue": {
+        "$value": "rgb(59 130 246)",
+        "status": "MEASURED"
+      }
+    },
+    "cta": {
+      "primary-gradient": {
+        "$value": "linear-gradient(rgb(255 224 112), rgb(250 208 62) 60%, rgb(244 196 38))",
+        "status": "MEASURED"
+      },
+      "primary-base": {
+        "$value": "rgb(184 138 6)",
+        "status": "MEASURED",
+        "note": "4-px-Sockel (box-shadow)"
+      },
+      "dark-gradient": {
+        "$value": "linear-gradient(rgb(74 77 83), rgb(42 44 48))",
+        "status": "MEASURED"
+      }
+    },
+    "badge": {
+      "pro-bg": {
+        "$value": "rgb(245 244 240)",
+        "status": "MEASURED"
+      },
+      "pro-text": {
+        "$value": "rgb(22 23 26)",
+        "status": "MEASURED"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$value": "Inter, \"Inter Fallback\", system-ui, sans-serif",
+        "status": "MEASURED",
+        "note": "eigenes Hosting (OFL) – Lizenzprüfung Phase 03"
+      },
+      "mono": {
+        "$value": "\"JetBrains Mono\", ui-monospace, monospace",
+        "status": "MEASURED (Familie) / INFERRED (Fallback-Kette)"
+      }
+    },
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "display": 550,
+      "semibold": 600,
+      "bold": 700,
+      "status": "MEASURED"
+    }
+  },
+  "typography": {
+    "display.hero": {
+      "family": "sans",
+      "size": "clamp(34px, 4.4vw, 56px)",
+      "weight": 550,
+      "lineHeight": 1.06,
+      "tracking": "normal",
+      "status": "MEASURED (Stützstellen) / INFERRED (Formel)"
+    },
+    "display.section": {
+      "family": "sans",
+      "size": "clamp(34px, 4.4vw, 56px)",
+      "weight": 600,
+      "lineHeight": 1.04,
+      "tracking": "normal",
+      "status": "MEASURED / INFERRED (Formel)"
+    },
+    "display.sub": {
+      "family": "sans",
+      "size": "clamp(28.8px, 3.4vw, 44px)",
+      "weight": 600,
+      "lineHeight": 1.04,
+      "status": "MEASURED / INFERRED (Formel)"
+    },
+    "display.quote": {
+      "family": "sans",
+      "size": "44px",
+      "weight": 600,
+      "lineHeight": 1.15,
+      "status": "MEASURED (DSK)"
+    },
+    "display.cta": {
+      "family": "sans",
+      "size": "36px",
+      "weight": 500,
+      "lineHeight": 1.18,
+      "tracking": "-0.02em",
+      "status": "MEASURED (DSK)"
+    },
+    "heading.card-lg": {
+      "family": "sans",
+      "size": "clamp(24px, 2.6vw, 28px)",
+      "weight": 600,
+      "lineHeight": 1.04,
+      "status": "MEASURED / INFERRED (Formel)"
+    },
+    "heading.md": {
+      "family": "sans",
+      "size": "20px",
+      "weight": 600,
+      "lineHeight": 1.5,
+      "tracking": "-0.015em",
+      "status": "MEASURED"
+    },
+    "heading.sm": {
+      "family": "sans",
+      "size": "clamp(17px, calc(15.2px + 0.35vw), 19px)",
+      "weight": 600,
+      "lineHeight": 1.15,
+      "tracking": "-0.02em",
+      "status": "MEASURED / INFERRED (Formel)"
+    },
+    "body.lead": {
+      "family": "sans",
+      "size": "clamp(17px, calc(15.2px + 0.35vw), 19px)",
+      "weight": 400,
+      "lineHeight": 1.625,
+      "status": "MEASURED / INFERRED (Formel)"
+    },
+    "body.md": {
+      "family": "sans",
+      "size": "16px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "body.sm": {
+      "family": "sans",
+      "size": "15px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "ui.control-lg": {
+      "family": "sans",
+      "size": "15px (≥640) / 13px (<640)",
+      "weight": 500,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "ui.nav": {
+      "family": "sans",
+      "size": "13px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "ui.tab": {
+      "family": "sans",
+      "size": "13px",
+      "weight": 500,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "quote.body": {
+      "family": "sans",
+      "size": "20px",
+      "weight": 500,
+      "lineHeight": 1.4,
+      "tracking": "-0.015em",
+      "status": "MEASURED"
+    },
+    "quote.card": {
+      "family": "sans",
+      "size": "28px",
+      "weight": 600,
+      "lineHeight": 1.2,
+      "status": "MEASURED"
+    },
+    "marquee.language": {
+      "family": "sans",
+      "size": "28px",
+      "weight": 500,
+      "lineHeight": 1.5,
+      "tracking": "-0.02em",
+      "status": "MEASURED"
+    },
+    "brand.wordmark": {
+      "family": "sans",
+      "size": "19.2px",
+      "weight": 600,
+      "lineHeight": 1.5,
+      "tracking": "-0.025em",
+      "status": "MEASURED"
+    },
+    "mono.kicker": {
+      "family": "mono",
+      "size": "12px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "mono.code": {
+      "family": "mono",
+      "size": "12px",
+      "weight": 400,
+      "lineHeight": 1.8,
+      "status": "MEASURED"
+    },
+    "mono.release": {
+      "family": "mono",
+      "size": "clamp(24px, 2.6vw, 28px)",
+      "weight": 500,
+      "lineHeight": 1,
+      "tracking": "-0.03em",
+      "status": "MEASURED / INFERRED (Formel)"
+    },
+    "mono.footer-heading": {
+      "family": "mono",
+      "size": "11px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "tracking": "0.22em",
+      "transform": "uppercase",
+      "status": "MEASURED"
+    },
+    "mono.group-label": {
+      "family": "mono",
+      "size": "11px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "tracking": "0.14em",
+      "transform": "uppercase",
+      "status": "MEASURED"
+    },
+    "mono.badge": {
+      "family": "mono",
+      "size": "10px",
+      "weight": 600,
+      "lineHeight": 1,
+      "tracking": "0.14em",
+      "status": "MEASURED"
+    },
+    "mono.tag": {
+      "family": "mono",
+      "size": "10px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "tracking": "0.14em",
+      "transform": "uppercase",
+      "status": "MEASURED"
+    },
+    "demo.body": {
+      "family": "sans",
+      "size": "13px",
+      "weight": 400,
+      "lineHeight": 1.375,
+      "status": "MEASURED",
+      "note": "Demo-Text 10–13 px, nicht fluid"
+    },
+    "demo.meta": {
+      "family": "sans",
+      "size": "11px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    },
+    "demo.micro": {
+      "family": "sans",
+      "size": "10px",
+      "weight": 400,
+      "lineHeight": 1.5,
+      "status": "MEASURED"
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "scale": {
+      "$value": [
+        2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 56, 64, 80, 96, 112, 128, 144
+      ],
+      "unit": "px",
+      "status": "MEASURED (Häufigkeiten padding/gap)"
+    },
+    "container-inline": {
+      "base": "20px",
+      "sm": "32px",
+      "status": "MEASURED"
+    },
+    "stage-inline": {
+      "base": "20px",
+      "sm": "32px",
+      "lg": "40px",
+      "status": "MEASURED"
+    },
+    "section.md": {
+      "base": "64px",
+      "sm": "96px",
+      "status": "MEASURED"
+    },
+    "section.lg": {
+      "base": "96px",
+      "sm": "144px",
+      "status": "MEASURED"
+    },
+    "section.xl-top": {
+      "base": "96px",
+      "sm": "128px",
+      "status": "MEASURED (S04)"
+    },
+    "section.manage": {
+      "base": "80px 40px",
+      "sm": "112px 48px",
+      "status": "MEASURED (S09 padding oben/unten)"
+    },
+    "heading-gap": {
+      "$value": "32px",
+      "status": "MEASURED"
+    }
+  },
+  "size": {
+    "container.content": {
+      "$value": "1200px",
+      "status": "MEASURED"
+    },
+    "container.wide": {
+      "$value": "1280px",
+      "status": "MEASURED"
+    },
+    "container.stage": {
+      "$value": "1600px",
+      "status": "MEASURED"
+    },
+    "container.figure": {
+      "$value": "896px",
+      "status": "MEASURED"
+    },
+    "measure.lead": {
+      "$value": "576px",
+      "status": "MEASURED"
+    },
+    "measure.heading": {
+      "$value": "11.48em",
+      "status": "INFERRED"
+    },
+    "header.height": {
+      "$value": "65px",
+      "status": "MEASURED"
+    },
+    "control.height-lg": {
+      "$value": "48px",
+      "status": "MEASURED (CTAs, Radiogroup)"
+    },
+    "control.height-md": {
+      "$value": "40px",
+      "status": "MEASURED (Radio)"
+    },
+    "control.height-sm": {
+      "$value": "36px",
+      "status": "MEASURED (Tabs, Theme-Toggle)"
+    },
+    "tablist.height": {
+      "$value": "44px",
+      "status": "MEASURED"
+    },
+    "social-bot": {
+      "$value": "260px × 360px",
+      "status": "MEASURED"
+    }
+  },
+  "radius": {
+    "xs": {
+      "$value": "4px",
+      "status": "MEASURED"
+    },
+    "sm": {
+      "$value": "6px",
+      "status": "MEASURED"
+    },
+    "md": {
+      "$value": "8px",
+      "status": "MEASURED"
+    },
+    "lg": {
+      "$value": "12px",
+      "status": "MEASURED"
+    },
+    "xl": {
+      "$value": "16px",
+      "status": "MEASURED"
+    },
+    "2xl": {
+      "$value": "24px",
+      "status": "MEASURED"
+    },
+    "pill": {
+      "$value": "9999px",
+      "status": "MEASURED"
+    }
+  },
+  "shadow": {
+    "raised-sm": {
+      "light": "0 1px 2px rgb(19 20 23 / 0.08)",
+      "dark": "none",
+      "status": "MEASURED"
+    },
+    "popover": {
+      "light": "0 0 0 1px rgb(19 20 23 / 0.08), 0 8px 16px rgb(19 20 23 / 0.14), 0 24px 48px rgb(19 20 23 / 0.19), 0 48px 120px 16px rgb(19 20 23 / 0.24)",
+      "dark": "0 0 0 1px rgb(255 255 255 / 0.1), … (dunkle Ebenen, siehe raw/theme-pairs-desktop.json)",
+      "status": "MEASURED (Light) / MEASURED gekürzt (Dark)"
+    },
+    "cta-primary": {
+      "$value": "inset 0 1px 0 rgb(255 255 255 / 0.7), 0 4px 0 rgb(184 138 6), 0 12px 22px -8px oklab(0.8701 -0.0057 0.1602 / 0.5)",
+      "status": "MEASURED (beide Themes identisch)"
+    },
+    "cta-dark": {
+      "light": "inset 0 1px 0 rgb(255 255 255 / 0.22), 0 4px 0 rgb(0 0 0), 0 7px 14px -4px rgb(0 0 0 / 0.4)",
+      "dark": "inset 0 1px 0 rgb(255 255 255 / 0.22), 0 4px 0 rgb(158 162 168), 0 7px 14px -4px rgb(0 0 0 / 0.4)",
+      "status": "MEASURED"
+    },
+    "ring-hairline-inset": {
+      "light": "inset 0 0 0 1px rgb(19 20 23 / 0.08)",
+      "dark": "inset 0 0 0 1px rgb(255 255 255 / 0.07)",
+      "status": "MEASURED"
+    },
+    "ring-surface-gap": {
+      "$value": "0 0 0 2px var(color.bg.page | color.bg.subtle)",
+      "status": "MEASURED (Avatar-Überlappung)"
+    },
+    "drop-icon": {
+      "$value": "drop-shadow(0 8px 16px rgb(19 20 23 / 0.12))",
+      "status": "MEASURED (S01, 1 Element)"
+    }
+  },
+  "motion": {
+    "duration": {
+      "instant": {
+        "$value": "80ms",
+        "status": "MEASURED (nav-tab-ears)"
+      },
+      "fast": {
+        "$value": "150ms",
+        "status": "MEASURED (Farb-/Transform-Transitions, 199 Elemente)"
+      },
+      "control": {
+        "$value": "200ms",
+        "status": "MEASURED (Radios)"
+      },
+      "link": {
+        "$value": "300ms",
+        "status": "MEASURED (Navigationslinks, Farbe)"
+      },
+      "fade": {
+        "$value": "340ms",
+        "status": "MEASURED (tab-fade)"
+      },
+      "panel": {
+        "$value": "400ms",
+        "status": "MEASURED (Tracker-Unterpanel, Frame-Abtastung ≈)"
+      },
+      "roll": {
+        "$value": "480ms",
+        "status": "MEASURED (nav-tab-roll)"
+      },
+      "autoplay-step": {
+        "$value": "6500ms",
+        "status": "MEASURED (tab-progress)"
+      },
+      "float": {
+        "$value": "3600ms",
+        "status": "MEASURED (social-bot-float)"
+      },
+      "sheen": {
+        "$value": "6000ms",
+        "status": "MEASURED (pro-sheen)"
+      },
+      "marquee-languages": {
+        "$value": "40s",
+        "status": "MEASURED"
+      },
+      "marquee-changelog": {
+        "$value": "96s",
+        "status": "MEASURED"
+      }
+    },
+    "easing": {
+      "standard": {
+        "$value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "status": "MEASURED (Farb-Transitions)"
+      },
+      "out-soft": {
+        "$value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "status": "MEASURED (tab-fade, Transform-Transitions)"
+      },
+      "drawer": {
+        "$value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "status": "MEASURED (nav-tab-roll)"
+      },
+      "linear": {
+        "$value": "linear",
+        "status": "MEASURED (Marquee, Fortschritt, Scroll-Reveal)"
+      },
+      "in-out": {
+        "$value": "ease-in-out",
+        "status": "MEASURED (Sheen, Float)"
+      }
+    },
+    "distance": {
+      "fade-rise": {
+        "$value": "6px",
+        "status": "MEASURED (tab-fade translateY)"
+      },
+      "reveal-rise": {
+        "$value": "14px",
+        "status": "MEASURED (reveal-in translateY)"
+      },
+      "panel-drop": {
+        "$value": "-8px",
+        "status": "MEASURED (Unterpanel translateY)"
+      },
+      "float": {
+        "$value": "-4px",
+        "status": "MEASURED (social-bot-float)"
+      },
+      "nudge": {
+        "$value": "2px",
+        "status": "MEASURED (Pfeil der Deploy-Zeilen)"
+      }
+    }
+  },
+  "breakpoint": {
+    "sm": {
+      "$value": "640px",
+      "status": "MEASURED"
+    },
+    "md": {
+      "$value": "768px",
+      "status": "MEASURED"
+    },
+    "lg": {
+      "$value": "1024px",
+      "status": "MEASURED"
+    },
+    "xl": {
+      "$value": "1280px",
+      "status": "MEASURED"
+    }
+  },
+  "z": {
+    "header": {
+      "$value": 50,
+      "status": "MEASURED"
+    },
+    "social-bot": {
+      "$value": 40,
+      "status": "MEASURED"
+    },
+    "hero-overlay": {
+      "$value": 20,
+      "status": "MEASURED"
+    },
+    "hero-content": {
+      "$value": 10,
+      "status": "MEASURED"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+---
+import { issues } from '../demo-data';
+---
+
+<div class="demo-view demo-view--timeline">
+  <div class="timeline-head">
+    <strong>November 2026</strong>
+    <div>
+      {Array.from({ length: 14 }, (_, i) => (
+        <span>{i + 1}</span>
+      ))}
+    </div>
+  </div>
+  <div class="timeline-grid">
+    {issues.slice(0, 7).map((issue, index) => (
+      <div class="timeline-row">
+        <span>
+          <small>{issue.key}</small>
+          {issue.title}
+        </span>
+        <div class="timeline-track">
+          <i style={`--start:${index % 5};--length:${3 + (index % 4)}`}>
+            <b>{issue.key}</b>
+          </i>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>

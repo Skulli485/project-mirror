@@ -1,0 +1,16 @@
+---
+// P-025, P-027: use-case pages (T-USECASE), data in src/data/use-cases.ts.
+import type { GetStaticPaths } from 'astro';
+import MarketingPage from '../../components/page/MarketingPage.astro';
+import { useCasePages } from '../../data/use-cases.ts';
+
+export const getStaticPaths = (() =>
+  useCasePages.map((page) => ({
+    params: { slug: page.route.replace('/use-cases/', '') },
+    props: { page },
+  }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<MarketingPage {page} />

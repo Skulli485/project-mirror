@@ -1,0 +1,62 @@
+---
+// Auftrag 019: T-TEXT (P-040…P-042) – narrow prose column with a demonstration notice and an
+// "on this page" list. Content in data/text-pages.ts.
+import { Info } from '@lucide/astro';
+import { TEXT_PAGE_NOTICE, type TextPage } from '../../data/text-pages.ts';
+import Eyebrow from '../sections/Eyebrow.astro';
+import PageLayout from './PageLayout.astro';
+
+interface Props {
+  page: TextPage;
+}
+const { page } = Astro.props;
+const anchor = (heading: string) => heading.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
+---
+
+<PageLayout
+  title={page.title}
+  description={page.description}
+  label={page.label}
+  class="page--t-text"
+>
+  <header slot="head" class="section-container page-text__head">
+    <Eyebrow text="Demonstration" />
+    <h1 id="page-text-title" class="page-hero__title">
+      {page.heading}
+    </h1>
+    <p class="demo-notice" role="note">
+      <Info size={16} aria-hidden="true" />
+      <span>{TEXT_PAGE_NOTICE}</span>
+    </p>
+  </header>
+  <article class="section-container page-text" aria-labelledby="page-text-title">
+    <nav class="page-toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        {page.sections.map((section) => (
+          <li>
+            <a href={`#${anchor(section.heading)}`}>{section.heading}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="prose">
+      <p class="prose__intro">{page.intro}</p>
+      {page.sections.map((section) => (
+        <section aria-labelledby={anchor(section.heading)}>
+          <h2 id={anchor(section.heading)}>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+          {section.list && (
+            <ul>
+              {section.list.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+  </article>
+</PageLayout>

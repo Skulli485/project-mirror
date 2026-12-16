@@ -1,0 +1,45 @@
+---
+// S06a · C-DEV-01 head, C-DEV-02 connector / HTTP code cards (dark in both themes),
+// C-DEV-03 three-column feature strip with hairline dividers. Band background.
+import Vignette from '../art/Vignette.astro';
+import SectionHead from './SectionHead.astro';
+import { featureStrip, integrationCards } from './content';
+---
+
+<section
+  class="section section--band section--developers"
+  aria-labelledby="developers-title"
+  data-section="developers"
+>
+  <div class="section-container">
+    <SectionHead
+      id="developers-title"
+      kicker="Integrate"
+      title={['Run your projects', 'from the assistant', 'you already use']}
+      lead="Ask your assistant to open an issue, hand it to someone or build a report. Developers get the same actions over HTTP and webhooks."
+    />
+    <div class="code-cards">
+      <Vignette name="integrate" />
+      {integrationCards.map((card) => (
+        <article class="code-card reveal">
+          <h3 class="code-card__title">{card.title}</h3>
+          <p class="code-card__lead">{card.lead}</p>
+          <pre
+            class="code-block"
+            tabindex="0"
+            aria-label={`${card.title} example`}
+          ><code>{card.code.join('\n')}</code></pre>
+        </article>
+      ))}
+    </div>
+    <ul class="feature-strip reveal">
+      {featureStrip.map((item) => (
+        <li>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+          <code class="code-tag">{item.tag}</code>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

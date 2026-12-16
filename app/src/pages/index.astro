@@ -1,0 +1,36 @@
+---
+import Footer from '../components/chrome/Footer.astro';
+import Hero from '../components/hero/Hero.astro';
+import AgentsSection from '../components/sections/AgentsSection.astro';
+import ChangelogSection from '../components/sections/ChangelogSection.astro';
+import DeploySection from '../components/sections/DeploySection.astro';
+import DevelopersSection from '../components/sections/DevelopersSection.astro';
+import ImportSection from '../components/sections/ImportSection.astro';
+import LanguagesBand from '../components/sections/LanguagesBand.astro';
+import ManageSection from '../components/sections/ManageSection.astro';
+import ReviewsSection from '../components/sections/ReviewsSection.astro';
+import TeamsSection from '../components/sections/TeamsSection.astro';
+import UserQuote from '../components/sections/UserQuote.astro';
+import WhoItsFor from '../components/sections/WhoItsFor.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Project Mirror — clear momentum for complex work">
+  <main id="main-content">
+    <Hero />
+    <LanguagesBand />
+    <ImportSection />
+    <TeamsSection />
+    <div class="band-group">
+      <DevelopersSection />
+      <AgentsSection />
+    </div>
+    <UserQuote />
+    <WhoItsFor />
+    <ManageSection />
+    <DeploySection />
+    <ReviewsSection />
+    <ChangelogSection />
+  </main>
+  <Footer />
+</BaseLayout>

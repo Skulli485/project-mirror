@@ -1,0 +1,54 @@
+---
+// Auftrag 019: T-404 (P-047). Own content: what happened, where to go next. Served by the static
+// host for unknown paths (astro preview and the dev server do this as well).
+import { ArrowRight } from '@lucide/astro';
+import Vignette from '../components/art/Vignette.astro';
+import PageLayout from '../components/page/PageLayout.astro';
+import Eyebrow from '../components/sections/Eyebrow.astro';
+
+const destinations = [
+  { href: '/', label: 'Home', text: 'The interactive preview and every section.' },
+  { href: '/features', label: 'Features', text: 'What the tracker does, part by part.' },
+  { href: '/self-hosted', label: 'Self-hosted', text: 'Plans and deploy guides.' },
+];
+---
+
+<PageLayout
+  title="Page not found"
+  description="This page does not exist in the Project Mirror reconstruction."
+  class="page--t-404"
+>
+  <section slot="head" class="section-container page-404" aria-labelledby="not-found-title">
+    <div class="page-404__copy">
+      <Eyebrow text="Error 404" />
+      <h1 id="not-found-title" class="page-hero__title">
+        This page is not on the plan
+      </h1>
+      <p class="page-hero__lead">
+        The address may be mistyped, or the page was never part of this reconstruction. Nothing is
+        broken on your side.
+      </p>
+      <div class="page-hero__actions">
+        <a class="button button--primary" href="/">
+          <span>Back to the homepage</span>
+        </a>
+      </div>
+    </div>
+    <div class="page-404__art">
+      <Vignette name="watcher" class="mascot--page" />
+    </div>
+  </section>
+  <section class="section-container page-404__links" aria-label="Popular pages">
+    <ul class="page-links">
+      {destinations.map((destination) => (
+        <li>
+          <a class="page-link-card" href={destination.href}>
+            <strong>{destination.label}</strong>
+            <span>{destination.text}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</PageLayout>

@@ -1,0 +1,100 @@
+---
+// S09 · C-MNG-01 area tabs + C-MNG-02 demos. Auftrag 015 (S4): real WAI-ARIA tabs with automatic
+// activation (arrow keys, Home/End), autoplay 6.5 s per tab with a progress bar in the active
+// pill, offscreen pause with remaining time, click stops autoplay, explicit pause control
+// (WCAG 2.2.2, DESIGN), tab-fade 340 ms (MEASURED), no autoplay under reduced motion.
+// State: src/scripts/manage-model.ts · Controller: src/scripts/controllers/manage-controller.ts.
+// All panels share one grid cell, so switching tabs never shifts the content below.
+import { LayoutDashboard, Pause, Play, RefreshCw, ShieldCheck, Target } from '@lucide/astro';
+import SectionHead from './SectionHead.astro';
+import CyclesDemo from './manage/CyclesDemo.astro';
+import DashboardsDemo from './manage/DashboardsDemo.astro';
+import GoalsDemo from './manage/GoalsDemo.astro';
+import RolesDemo from './manage/RolesDemo.astro';
+import { manageAreas } from './content';
+
+const icons = { goals: Target, cycles: RefreshCw, dashboards: LayoutDashboard, roles: ShieldCheck };
+const demos = {
+  goals: GoalsDemo,
+  cycles: CyclesDemo,
+  dashboards: DashboardsDemo,
+  roles: RolesDemo,
+};
+---
+
+<section
+  class="section section--manage"
+  aria-labelledby="manage-title"
+  data-section="manage"
+  data-manage
+  data-active-tab="goals"
+>
+  <div class="section-container">
+    <h2 id="manage-title" class="sr-only">
+      Manage goals, cycles, dashboards and roles
+    </h2>
+    <div class="manage-tabbar reveal">
+      <ul class="manage-tabs" role="tablist" aria-label="Manage areas">
+        {manageAreas.map((area, index) => {
+          const Icon = icons[area.id];
+          return (
+            <li role="presentation">
+              <button
+                type="button"
+                role="tab"
+                class="manage-tab"
+                id={`manage-tab-${area.id}`}
+                aria-controls={`manage-panel-${area.id}`}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                tabindex={index === 0 ? 0 : -1}
+                data-manage-tab={area.id}
+              >
+                <Icon size={14} aria-hidden="true" />
+                {area.label}
+                <span class="manage-tab__progress" aria-hidden="true" />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        class="manage-autoplay"
+        aria-label="Pause automatic tab rotation"
+        title="Pause automatic tab rotation"
+        data-manage-autoplay
+      >
+        <Pause size={12} aria-hidden="true" data-manage-pause-icon />
+        <Play size={12} aria-hidden="true" data-manage-play-icon />
+      </button>
+    </div>
+  </div>
+
+  <div class="manage-panels">
+    {manageAreas.map((area, index) => {
+      const Demo = demos[area.id];
+      return (
+        <div
+          class="manage-panel"
+          role="tabpanel"
+          id={`manage-panel-${area.id}`}
+          aria-labelledby={`manage-tab-${area.id}`}
+          tabindex="0"
+          data-manage-panel={area.id}
+          data-active={index === 0 ? '' : undefined}
+        >
+          <div class="section-container">
+            <SectionHead
+              id={`manage-title-${area.id}`}
+              kicker="Manage"
+              title={area.title}
+              lead={area.lead}
+              level={3}
+            />
+          </div>
+          <Demo />
+        </div>
+      );
+    })}
+  </div>
+</section>

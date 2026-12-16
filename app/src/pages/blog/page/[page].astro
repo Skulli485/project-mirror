@@ -1,0 +1,20 @@
+---
+// P-038: /blog/page/N for N ≥ 2 (page 1 is /blog).
+import type { GetStaticPaths } from 'astro';
+import BlogList from '../../../components/editorial/BlogList.astro';
+import { pageCount, pageSlice, sortedPosts } from '../../../data/blog-posts.ts';
+
+export const getStaticPaths = (async () => {
+  const all = await sortedPosts();
+  const pages = pageCount(all.length);
+  return Array.from({ length: pages - 1 }, (_, index) => {
+    const page = index + 2;
+    return { params: { page: String(page) }, props: { page, pages } };
+  });
+}) satisfies GetStaticPaths;
+
+const { page, pages } = Astro.props;
+const all = await sortedPosts();
+---
+
+<BlogList posts={pageSlice(all, page)} {all} {page} {pages} />

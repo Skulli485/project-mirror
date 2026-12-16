@@ -1,0 +1,46 @@
+---
+// Auftrag 019: one navigation target from the central route table (data/routes.ts).
+// Implemented targets render as links (aria-current on the current page); targets that are not
+// available (external services, login area) render as labelled text, never as a fake link (DL-080).
+import { builtRoute } from '../../data/pages.ts';
+import { navTarget } from '../../data/routes.ts';
+
+interface Props {
+  id: string;
+  class?: string;
+  role?: 'menuitem';
+  label?: string;
+  /** Hide the visible "not available" tag (icon-only spots); the screen-reader text remains. */
+  compact?: boolean;
+}
+const { id, class: className, role, label, compact = false } = Astro.props;
+const target = navTarget(id);
+// Only pages that exist in this build become links (no dead links in partial states).
+const href = builtRoute(target.route);
+const strip = (path: string) => path.replace(/\/+$/, '') || '/';
+const current = href !== null && !href.includes('#') && strip(Astro.url.pathname) === strip(href);
+---
+
+{href ? (
+  <a
+    class={className}
+    href={href}
+    role={role}
+    aria-current={current ? 'page' : undefined}
+    data-nav-target={id}
+  >
+    <slot>{label ?? target.label}</slot>
+  </a>
+) : (
+  <span
+    class:list={[className, 'nav-unavailable', { 'nav-unavailable--compact': compact }]}
+    data-nav-target={id}
+    data-unavailable
+    title={`${label ?? target.label}: not available in this reconstruction`}
+  >
+    <slot>{label ?? target.label}</slot>
+    <span class:list={['nav-unavailable__tag', { 'sr-only': compact }]}>
+      {compact ? ' (not available)' : 'Not available'}
+    </span>
+  </span>
+)}

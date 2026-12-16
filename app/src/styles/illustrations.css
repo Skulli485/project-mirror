@@ -1,0 +1,845 @@
+/* S6 – Illustrations (Auftrag 017-B). Mira rig styling, vignette placement, footer scene and social
+   bot. Colours map to the semantic tokens (ILL-00 spec §9), so the inline SVG follows the theme
+   in the same frame as the page. Motion: transform/opacity only, attribute-free layers only, never
+   under reduced motion, and only while the artwork is in view ([data-art-active], set by the
+   illustration controller). */
+
+/* ---------- Theme mapping (ILL-00 §9) ---------- */
+.art {
+  --mira-body: var(--color-bg-surface);
+  --mira-line: var(--color-text-primary);
+  --mira-eye-light: var(--color-bg-surface);
+  --mira-accent: var(--color-accent-violet);
+  --mira-accent-2: var(--color-accent-indigo);
+  --mira-shadow: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  --mira-stroke: 4.5px;
+  --mira-detail: 3.5px;
+  --art-line: 1.5px;
+  --art-soft: var(--color-bg-muted);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+html.dark .art {
+  --mira-body: var(--color-bg-muted);
+  --mira-eye-light: var(--color-bg-muted);
+  --mira-shadow: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+  --art-soft: var(--color-bg-surface);
+}
+
+/* ---------- Rig ---------- */
+.art .mira__body,
+.art .mira__hand,
+.art .mira__foot,
+.art .mira__shoulder,
+.art .mira__card {
+  fill: var(--mira-body);
+  stroke: var(--mira-line);
+  stroke-width: var(--mira-stroke);
+  stroke-linejoin: round;
+}
+.art .mira__antenna-tip {
+  fill: var(--mira-accent-2);
+  stroke: var(--mira-line);
+  stroke-width: calc(var(--mira-stroke) * 0.667);
+}
+.art .mira__limb {
+  fill: none;
+  stroke: var(--mira-line);
+  stroke-width: var(--mira-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art .mira__limb--tube-outer {
+  stroke-width: calc(var(--mira-stroke) * 2.4);
+}
+.art .mira__limb--tube-inner {
+  fill: none;
+  stroke: var(--mira-body);
+  stroke-width: calc(var(--mira-stroke) * 0.9);
+  stroke-linecap: round;
+}
+.art .mira__pupil,
+.art .mira__mouth--open {
+  fill: var(--mira-line);
+  stroke: none;
+}
+.art .mira__catchlight {
+  fill: var(--mira-eye-light);
+}
+.art .mira__catchlight-line {
+  fill: none;
+  stroke: var(--mira-eye-light);
+  stroke-width: var(--mira-detail);
+  stroke-linecap: round;
+}
+.art .mira__lid,
+.art .mira__mouth,
+.art .mira__card-line {
+  fill: none;
+  stroke: var(--mira-line);
+  stroke-width: var(--mira-detail);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art .mira__mouth.mira__mouth--open {
+  fill: var(--mira-line);
+  stroke-width: calc(var(--mira-detail) * 0.43);
+}
+.art .mira__chest {
+  fill: var(--mira-accent);
+  stroke: var(--mira-line);
+  stroke-width: calc(var(--mira-stroke) * 0.667);
+  stroke-linejoin: round;
+}
+.art .mira__glint {
+  fill: var(--mira-accent);
+  opacity: 0.55;
+}
+.art .mira__accent2,
+.art .mira__accent2-fill {
+  fill: var(--mira-accent-2);
+}
+.art .mira__shadow {
+  fill: var(--mira-shadow);
+}
+.art .mira-size-s .mira__catchlight,
+.art .mira-size-s .mira__glint {
+  display: none;
+}
+.art .mira--clip-head {
+  clip-path: url(#mira-clip-head);
+}
+
+/* ---------- Scene props (scene units = CSS px at display size) ---------- */
+.art__line {
+  fill: none;
+  stroke: var(--mira-line);
+  stroke-width: var(--art-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.art__line--detail {
+  stroke-width: calc(var(--art-line) * 0.8);
+}
+.art__line--cable {
+  stroke-width: calc(var(--art-line) * 1.45);
+}
+.art__line--accent {
+  stroke: var(--mira-accent-2);
+}
+.art__line--glint {
+  stroke: var(--mira-body);
+}
+.art__shape {
+  fill: var(--mira-body);
+  stroke: var(--mira-line);
+  stroke-width: var(--art-line);
+  stroke-linejoin: round;
+}
+.art__fabric {
+  fill: var(--art-soft);
+}
+.art__accent {
+  fill: var(--mira-accent);
+}
+.art__accent2 {
+  fill: var(--mira-accent-2);
+}
+.art__outlined {
+  stroke: var(--mira-line);
+  stroke-width: var(--art-line);
+  stroke-linejoin: round;
+}
+.art__ink {
+  fill: var(--mira-line);
+}
+
+/* ---------- Shared sprite (never display:none: <use> and clip targets must stay renderable) ---------- */
+.art-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Vignettes A-IMG-01…10: measured display size, anchored at the reference positions.
+   Shown from 1024 px only (MEASURED: not displayed below); hidden, they cost no layout. ---------- */
+.mascot {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  pointer-events: none;
+}
+.mascot > .art {
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 1024px) {
+  .mascot {
+    display: block;
+  }
+}
+/* Feet rest on the top edge of the anchoring component (ground line = SVG height − 2 px). */
+.mascot--import {
+  top: -67px;
+  right: 48px;
+}
+/* Next to the carousel arrows, feet on their baseline. */
+.mascot--teams {
+  top: 5px;
+  right: 96px;
+}
+.mascot--integrate {
+  top: -114px;
+  left: calc(50% - 168px);
+}
+.mascot--run {
+  top: -98px;
+  right: 8px;
+}
+.mascot--audience {
+  top: -44px;
+  left: 4px;
+}
+.mascot--watcher {
+  top: -42px;
+  left: 62%;
+}
+.mascot--manage {
+  top: -94px;
+  right: 16%;
+}
+/* Above the rating stars. */
+.mascot--trophy {
+  top: -41px;
+  left: 228px;
+}
+.mascot--megaphone {
+  top: -41px;
+  left: 30%;
+}
+
+/* ILL-01 hero: Mira stands behind the primary CTA and peeks over its top edge at the right. */
+.hero-cta {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+}
+.mascot--hero {
+  z-index: -1;
+  right: 6px;
+  bottom: calc(100% - 8px);
+}
+
+/* ---------- Footer scene A-CNV-12 "Release Train" ---------- */
+.footer-scene {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+}
+.footer-scene > .art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 3;
+}
+@media (min-width: 1024px) {
+  .footer-scene {
+    height: auto;
+    max-height: 480px;
+    aspect-ratio: 3;
+  }
+  .footer-scene > .art {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+.scene__hill--back {
+  fill: var(--color-bg-muted);
+}
+.scene__hill--front,
+.scene__ground {
+  fill: var(--color-bg-subtle);
+}
+html.dark .scene__hill--front,
+html.dark .scene__ground {
+  fill: var(--color-bg-surface);
+}
+.scene__hill {
+  stroke: var(--mira-line);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.scene .art__line {
+  --art-line: 2px;
+}
+.scene__sleepers {
+  stroke: color-mix(in srgb, var(--color-text-primary) 35%, transparent);
+  stroke-width: 7px;
+  stroke-linecap: butt;
+  stroke-dasharray: 12 22;
+}
+.scene__label {
+  fill: var(--mira-line);
+  font-family: var(--font-family-mono);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.scene__stars {
+  display: none;
+}
+html.dark .scene__stars {
+  display: inline;
+}
+html.dark .scene__sun {
+  display: none;
+}
+html.dark .scene__window {
+  fill: var(--mira-accent-2);
+}
+.scene .art__shape {
+  --art-line: 2px;
+}
+.art-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+}
+.footer-scene:not([data-art-paused]) [data-art-play-icon],
+.footer-scene[data-art-paused] [data-art-pause-icon],
+.social-bot:not([data-art-paused]) [data-art-play-icon],
+.social-bot[data-art-paused] [data-art-pause-icon] {
+  display: none;
+}
+
+/* ---------- Social bot A-CNV-13 (C-GLB-04): fixed bottom right, 260 × 360 (MEASURED 010),
+   161 × 223 below 1024 px [ANNAHME: breakpoint, DL-037]. Only the pause button takes pointer
+   input; the channel pennants are not available yet and therefore not interactive (DL-080). Hidden while the consent notice is open (both sit bottom right). ---------- */
+.social-bot {
+  position: fixed;
+  right: 12px;
+  bottom: 4px;
+  z-index: var(--z-social-bot);
+  width: 161px;
+  height: 223px;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .social-bot {
+    width: 260px;
+    height: 360px;
+  }
+}
+body:has(.consent:not([hidden])) .social-bot {
+  display: none;
+}
+/* DL-037 (Auftrag 019): below 1024 px the content runs to the viewport edge, so a fixed bot would
+   always cover it. It is not shown there (and not focusable: display none). */
+@media (max-width: 1023px) {
+  .social-bot {
+    display: none;
+  }
+}
+/* DL-084 (Auftrag 018): docked while the footer is in reach. DL-088 (Auftrag 019): yields while its
+   box overlaps content. Both: hidden, `inert` (set by the controller), no motion. Fades only
+   without reduced motion (see the motion block below). */
+.social-bot:is([data-bot-docked], [data-bot-yield]) {
+  opacity: 0;
+  visibility: hidden;
+}
+.social-bot__float {
+  position: absolute;
+  inset: 0;
+}
+.social-bot__float > .art {
+  width: 100%;
+  height: 100%;
+}
+.social-bot__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social-bot__links li {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  transform: translate(-50%, -50%);
+}
+.social-bot__link {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-ring-surface-gap);
+}
+@media (max-width: 1023px) {
+  .social-bot__link {
+    width: 24px;
+    height: 24px;
+  }
+  .social-bot__link svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+.social-bot .art-toggle {
+  top: auto;
+  right: 2px;
+  bottom: 6px;
+  pointer-events: auto;
+}
+.art .bot__spar {
+  stroke: var(--mira-body);
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-toggle {
+    display: none;
+  }
+}
+
+/* ---------- Motion (only with no reduced-motion preference, only while in view) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .art .mira__eye-blink,
+  .art__fx,
+  .art .bot__kite-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  [data-art-paused] * {
+    animation-play-state: paused !important;
+  }
+
+  /* Vignettes: one short sequence per entry into the viewport (≤ 5 s, WCAG 2.2.2 without control). */
+  .mascot[data-art-active] .mira__eye-blink {
+    animation: art-blink-twice 4.4s linear both;
+  }
+  .mascot--hero[data-art-active] .mira__motion--forearm-right {
+    animation: art-wave 0.7s ease-in-out 0.3s 4 both;
+  }
+  .mascot--hero[data-art-active] .mira__antenna-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: art-sway 0.7s ease-in-out 0.3s 4 both;
+  }
+  .mascot--import[data-art-active] .art__fx--spin {
+    animation: art-spin 1.2s linear 3 both;
+  }
+  .mascot--import[data-art-active] .mira__float {
+    animation: art-bob 0.6s ease-in-out 6 both;
+  }
+  .mascot--import[data-art-active] .mira__motion--leg-near {
+    animation: art-step 0.6s ease-in-out 6 both;
+  }
+  .mascot--import[data-art-active] .mira__motion--leg-far {
+    animation: art-step 0.6s ease-in-out 0.3s 6 reverse both;
+  }
+  .mascot--import[data-art-active] .art__fx--drop {
+    animation: art-drop 0.8s cubic-bezier(0.5, 0, 0.9, 0.6) 2.2s both;
+  }
+  .mascot--teams[data-art-active] .mira__motion--arm-right {
+    animation: art-clap 1.6s ease-in-out 2 both;
+  }
+  .mascot--teams[data-art-active] .art__fx--pop,
+  .mascot--trophy[data-art-active] .art__fx--pop {
+    animation: art-pop 1.6s ease-out 2 both;
+  }
+  .mascot--integrate[data-art-active] .art__fx--spark {
+    animation: art-spark 1.2s ease-out 3 both;
+  }
+  .mascot--run[data-art-active] .art__fx--gear {
+    animation: art-gear 4.5s ease-in-out both;
+  }
+  .mascot--run[data-art-active] .art__fx--gear-small {
+    animation: art-gear-reverse 4.5s ease-in-out both;
+  }
+  .mascot--run[data-art-active] .art__fx--steam {
+    animation: art-steam 2.2s ease-in-out 2 both;
+  }
+  .mascot--audience[data-art-active] .mira__motion--leg-left {
+    animation: art-dangle 0.9s ease-in-out 5 both;
+  }
+  .mascot--audience[data-art-active] .mira__motion--leg-right {
+    animation: art-dangle 0.9s ease-in-out 0.45s 5 both;
+  }
+  .mascot--audience[data-art-active] .art__fx--flag,
+  .mascot--manage[data-art-active] .art__fx--flag {
+    transform-origin: 0% 50%;
+    animation: art-flag 0.8s ease-in-out 5 both;
+  }
+  .mascot--watcher[data-art-active] .art__fx--glint,
+  .mascot--trophy[data-art-active] .art__fx--glint {
+    animation: art-glint 2.2s ease-in-out 2 both;
+  }
+  .mascot--manage[data-art-active] .mira__motion--arm-right {
+    animation: art-push 1.4s ease-in-out 3 both;
+  }
+  .mascot--megaphone[data-art-active] .art__fx--wave {
+    animation: art-call 1.4s ease-out 3 both;
+  }
+  .mascot--megaphone[data-art-active] .art__fx--wave-2 {
+    animation-delay: 0.15s;
+  }
+  .mascot--megaphone[data-art-active] .art__fx--wave-3 {
+    animation-delay: 0.3s;
+  }
+
+  /* Footer scene: continuous while in view, explicit pause button (WCAG 2.2.2). */
+  .footer-scene[data-art-active] .scene__train-motion {
+    animation: train-run 22s ease-in-out infinite both;
+  }
+  .footer-scene[data-art-active] .scene__cloud--a {
+    animation: cloud-drift 26s ease-in-out infinite alternate;
+  }
+  .footer-scene[data-art-active] .scene__cloud--b {
+    animation: cloud-drift-back 21s ease-in-out infinite alternate;
+  }
+  .footer-scene[data-art-active] .scene__puff {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: smoke 2.4s ease-out infinite both;
+  }
+  .footer-scene[data-art-active] .scene__puff--2 {
+    animation-delay: 0.8s;
+  }
+  .footer-scene[data-art-active] .scene__puff--3 {
+    animation-delay: 1.6s;
+  }
+  .footer-scene[data-art-active] .scene__star--1 {
+    animation: twinkle 3.2s ease-in-out infinite alternate;
+  }
+  .footer-scene[data-art-active] .scene__star--2 {
+    animation: twinkle 4.4s ease-in-out 1s infinite alternate;
+  }
+  .footer-scene[data-art-active] .mira__eye-blink,
+  .social-bot[data-art-active] .mira__eye-blink {
+    animation: art-blink-loop 5.2s linear infinite;
+  }
+  .footer-scene[data-art-active] .mira__motion--forearm-right {
+    animation: art-wave-loop 4s ease-in-out infinite;
+  }
+  .footer-scene[data-art-active] .scene__flag {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    animation: art-flag 1.6s ease-in-out infinite;
+  }
+
+  /* Social bot: float AN-LOOP-04 (3.6 s, −4 px), kite sway, delayed appearance. */
+  /* fill backwards, not both: a held end state would override the docked opacity (DL-084). */
+  .social-bot {
+    animation: bot-enter 0.6s var(--motion-easing-out-soft) 1.2s backwards;
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-easing-standard),
+      visibility 0s;
+  }
+  .social-bot:is([data-bot-docked], [data-bot-yield]) {
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-easing-standard),
+      visibility 0s linear var(--motion-duration-fast);
+  }
+  .social-bot[data-art-active] .social-bot__float {
+    animation: bot-float 3.6s ease-in-out infinite;
+  }
+  .social-bot[data-art-active] .bot__kite-sway {
+    transform-origin: 50% 100%;
+    animation: kite-sway 3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes art-blink-twice {
+  0%,
+  26%,
+  32%,
+  80%,
+  86%,
+  100% {
+    transform: none;
+  }
+  29%,
+  83% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes art-blink-loop {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes art-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-20deg);
+  }
+  75% {
+    transform: rotate(18deg);
+  }
+}
+@keyframes art-wave-loop {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  10%,
+  30% {
+    transform: rotate(-18deg);
+  }
+  20% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes art-sway {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes art-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes art-bob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes art-step {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes art-drop {
+  from {
+    transform: translate(-22px, -26px) rotate(-30deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes art-clap {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(30deg);
+  }
+}
+@keyframes art-pop {
+  0%,
+  30% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes art-spark {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes art-gear {
+  to {
+    transform: rotate(180deg);
+  }
+}
+@keyframes art-gear-reverse {
+  to {
+    transform: rotate(-240deg);
+  }
+}
+@keyframes art-steam {
+  0% {
+    transform: translateY(3px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes art-dangle {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-16deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes art-flag {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scaleX(0.82) skewY(-6deg);
+  }
+}
+@keyframes art-glint {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.1;
+  }
+}
+@keyframes art-push {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes art-call {
+  0% {
+    opacity: 0.15;
+    transform: translateX(-2px);
+  }
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes train-run {
+  0% {
+    transform: translateX(-1860px);
+  }
+  14%,
+  22% {
+    transform: translateX(-860px);
+  }
+  36%,
+  44% {
+    transform: translateX(-360px);
+  }
+  58%,
+  76% {
+    transform: none;
+  }
+  94%,
+  100% {
+    transform: translateX(960px);
+  }
+}
+@keyframes cloud-drift {
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes cloud-drift-back {
+  to {
+    transform: translateX(-38px);
+  }
+}
+@keyframes smoke {
+  0% {
+    transform: translateY(14px) scale(0.4);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.15);
+    opacity: 0;
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+@keyframes bot-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bot-float {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes kite-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}

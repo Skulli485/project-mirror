@@ -1,0 +1,291 @@
+---
+import {
+  ArrowRight,
+  Bot,
+  CalendarClock,
+  CalendarDays,
+  Columns3,
+  ChartGantt,
+  Focus,
+  ListChecks,
+  MessageSquareText,
+  PanelsTopLeft,
+  Pause,
+  Play,
+  RadioTower,
+  Route,
+  ScanEye,
+  Sparkles,
+  Table2,
+  Workflow,
+} from '@lucide/astro';
+import Vignette from '../art/Vignette.astro';
+import AiChatView from './views/AiChatView.astro';
+import BoardView from './views/BoardView.astro';
+import CalendarView from './views/CalendarView.astro';
+import DelegationView from './views/DelegationView.astro';
+import MentionsView from './views/MentionsView.astro';
+import SchedulesView from './views/SchedulesView.astro';
+import TableView from './views/TableView.astro';
+import TimelineView from './views/TimelineView.astro';
+import WorkflowsView from './views/WorkflowsView.astro';
+
+// 013-F: rotating H1 terms = icon tile + word (MEASURED structure, own neutral icons, DESIGN).
+const planWords = [
+  { word: 'clarity.', icon: ScanEye },
+  { word: 'focus.', icon: Focus },
+  { word: 'flow.', icon: Route },
+] as const;
+const automateWords = [
+  { word: 'schedules.', icon: CalendarClock },
+  { word: 'agents.', icon: Bot },
+  { word: 'workflows.', icon: Workflow },
+  { word: 'signals.', icon: RadioTower },
+] as const;
+const modes = [
+  { id: 'plan', label: 'Plan', icon: PanelsTopLeft },
+  { id: 'collaborate', label: 'Collaborate', icon: Sparkles },
+  { id: 'automate', label: 'Automate', icon: Bot },
+] as const;
+const views = [
+  {
+    id: 'board',
+    label: 'Board',
+    icon: Columns3,
+    component: BoardView,
+    description: 'A project board with four status columns and synthetic Lighthouse issues.',
+  },
+  {
+    id: 'table',
+    label: 'Table',
+    icon: Table2,
+    component: TableView,
+    description: 'A structured issue table with priority, label, due date, and owner columns.',
+  },
+  {
+    id: 'timeline',
+    label: 'Timeline',
+    icon: ChartGantt,
+    component: TimelineView,
+    description: 'A two-week timeline with synthetic work bars.',
+  },
+  {
+    id: 'calendar',
+    label: 'Calendar',
+    icon: CalendarDays,
+    component: CalendarView,
+    description: 'A monthly calendar with scheduled synthetic issues.',
+  },
+  {
+    id: 'delegation',
+    label: 'Delegation',
+    icon: Bot,
+    component: DelegationView,
+    description: 'An issue detail showing a completed delegated agent run.',
+  },
+  {
+    id: 'mentions',
+    label: 'Mentions',
+    icon: MessageSquareText,
+    component: MentionsView,
+    description: 'A comment thread where a person mentions a local synthetic agent.',
+  },
+  {
+    id: 'schedules',
+    label: 'Schedules',
+    icon: ListChecks,
+    component: SchedulesView,
+    description: 'A schedule table for recurring local agent tasks.',
+  },
+  {
+    id: 'ai-chat',
+    label: 'AI chat',
+    icon: Sparkles,
+    component: AiChatView,
+    description: 'A local scripted chat that previews a spreadsheet field mapping.',
+  },
+  {
+    id: 'workflows',
+    label: 'Workflows',
+    icon: Workflow,
+    component: WorkflowsView,
+    description: 'A visual workflow with a trigger, two agent steps, and a retry path.',
+  },
+] as const;
+---
+
+<section
+  class="hero"
+  aria-labelledby="hero-title"
+  data-hero
+  data-mode="collaborate"
+  data-view="board"
+>
+  <canvas class="hero-particles" data-hero-particles aria-hidden="true"></canvas>
+  <div class="hero__inner">
+    <div class="mode-switch" role="radiogroup" aria-label="Choose a working style">
+      {modes.map(({ id, label, icon: Icon }) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={id === 'collaborate' ? 'true' : 'false'}
+          tabindex={id === 'collaborate' ? 0 : -1}
+          data-mode={id}
+        >
+          <Icon size={16} aria-hidden="true" />
+          <span>{label}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="hero__copy" data-hero-copy>
+      <h1 id="hero-title">
+        <span class="sr-only">
+          Plan work clearly, collaborate with helpful agents, and automate repeatable routines.
+        </span>
+        <span class="hero-title-mode" data-title-mode="plan" hidden aria-hidden="true">
+          <span>Shape every project</span>
+          <span class="hero-title-line">
+            around{' '}
+            <span class="rotating-words" data-rotating-words>
+              {planWords.map(({ word, icon: WordIcon }, index) => (
+                <span class:list={['rotating-word', { 'is-active': index === 0 }]}>
+                  <span class="rotating-word__tile">
+                    <WordIcon aria-hidden="true" />
+                  </span>
+                  {word}
+                </span>
+              ))}
+            </span>
+          </span>
+        </span>
+        <span class="hero-title-mode" data-title-mode="collaborate" aria-hidden="true">
+          <span>Turn complex work</span>
+          <span>into shared momentum.</span>
+        </span>
+        <span class="hero-title-mode" data-title-mode="automate" hidden aria-hidden="true">
+          <span>Keep routine work moving</span>
+          <span class="hero-title-line">
+            with{' '}
+            <span class="rotating-words" data-rotating-words>
+              {automateWords.map(({ word, icon: WordIcon }, index) => (
+                <span class:list={['rotating-word', { 'is-active': index === 0 }]}>
+                  <span class="rotating-word__tile">
+                    <WordIcon aria-hidden="true" />
+                  </span>
+                  {word}
+                </span>
+              ))}
+            </span>
+          </span>
+        </span>
+      </h1>
+      <p data-lead-mode="plan" hidden>
+        Map priorities, dates, and ownership in views that stay calm as the work changes.
+      </p>
+      <p data-lead-mode="collaborate">
+        Project Mirror brings people, plans, and helpful local agents into one calm workspace.
+      </p>
+      <p data-lead-mode="automate" hidden>
+        Compose predictable routines from triggers, schedules, and reviewable agent steps.
+      </p>
+      <div class="hero__actions">
+        <span class="hero-cta">
+          <Vignette name="hero" />
+          <a class="button button--primary" href="#demo">
+            <span>Explore the live preview</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        </span>
+        <a class="button button--inverse" href="#demo-tabs">
+          <PanelsTopLeft size={17} aria-hidden="true" />
+          Browse all views
+        </a>
+      </div>
+      <div class="social-proof" aria-label="Synthetic Project Mirror community preview">
+        <span class="social-proof__avatars" aria-hidden="true">
+          <i>AM</i>
+          <i>JT</i>
+          <i>SL</i>
+          <i>OH</i>
+        </span>
+        <span>
+          <strong>4 local collaborators</strong>
+          <small>in the Lighthouse demo</small>
+        </span>
+        <span class="social-proof__divider" aria-hidden="true"></span>
+        <span>
+          <strong>9 connected views</strong>
+          <small>with no external services</small>
+        </span>
+      </div>
+    </div>
+
+    <section id="demo" class="hero-demo" aria-labelledby="demo-heading">
+      <h2 id="demo-heading" class="sr-only">
+        Interactive Project Mirror product preview
+      </h2>
+      <div class="demo-tabs-wrap">
+        <div id="demo-tabs" class="demo-tabs" role="tablist" aria-label="Product preview views">
+          <span class="demo-tab-group" data-tab-group="planning">
+            Planning
+          </span>
+          {views.map(({ id, label, icon: Icon }, index) => (
+            <>
+              {id === 'delegation' && (
+                <span class="demo-tab-group" data-tab-group="agents">
+                  Agents
+                </span>
+              )}
+              <button
+                type="button"
+                role="tab"
+                id={`demo-tab-${id}`}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                aria-controls={`demo-panel-${id}`}
+                tabindex={index === 0 ? 0 : -1}
+                data-view={id}
+              >
+                <Icon size={14} aria-hidden="true" />
+                <span>{label}</span>
+                <i class="demo-tab__progress" aria-hidden="true"></i>
+              </button>
+            </>
+          ))}
+        </div>
+        <button
+          class="autoplay-toggle"
+          type="button"
+          data-autoplay-toggle
+          aria-label="Pause automatic preview"
+          aria-pressed="false"
+        >
+          <span data-pause-icon>
+            <Pause size={15} aria-hidden="true" />
+          </span>
+          <span data-play-icon hidden>
+            <Play size={15} aria-hidden="true" />
+          </span>
+        </button>
+      </div>
+
+      <div class="demo-stage" data-demo-stage>
+        {views.map(({ id, component: View, description }, index) => (
+          <section
+            class="demo-panel"
+            role="tabpanel"
+            id={`demo-panel-${id}`}
+            aria-labelledby={`demo-tab-${id}`}
+            hidden={index !== 0}
+            data-panel={id}
+          >
+            <p class="sr-only">{description}</p>
+            <div class="demo-panel__visual" aria-hidden="true">
+              <View />
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+  </div>
+</section>

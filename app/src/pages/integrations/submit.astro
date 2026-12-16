@@ -1,0 +1,159 @@
+---
+// Auftrag 020 (DL-089, REQ-PG-11, P-035 T-FORM): the publicly visible suggestion form for a new
+// integration, as an interface only. Nothing is sent or stored: the form has no action, its fields
+// have no names (nothing could be serialised), and there is no submit button – the send button is a
+// plain, aria-disabled button, so neither a click nor Enter submits. Layout after the observed
+// reference (guidance beside a form card, fields: service, website, API docs, task, name, email);
+// offers, prices, audience figures and counters of the reference are deliberately left out (no
+// invented programme conditions or production data, cf. VD-019-05).
+import { Check, Info } from '@lucide/astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageLayout from '../../components/page/PageLayout.astro';
+import Eyebrow from '../../components/sections/Eyebrow.astro';
+
+const hero = {
+  kicker: 'Integrations',
+  title: 'Suggest a service for your agents',
+  lead: 'Name the service, point to its API docs and say what an agent should do with it. That is all a review needs to start.',
+  actions: [],
+  notice:
+    'Interface only: sending is not available in this reconstruction. Nothing you type is stored or sent.',
+};
+const guidance = [
+  'The actions an agent needs, in your own words',
+  'Where the public API documentation lives',
+  'Which plan or key a team needs to use it',
+];
+---
+
+<PageLayout
+  title="Suggest an integration"
+  description="Suggest a new integration for Project Mirror agents: service, API docs and the actions an agent needs. Shown as an interface only; nothing is sent."
+  crumbs={[{ label: 'Integrations', href: '/integrations' }]}
+  label="Suggest an integration"
+  class="page--t-form"
+>
+  <PageHero slot="head" hero={hero} kicker={false} />
+  <section class="section page-form" aria-labelledby="form-guide-title">
+    <div class="section-container page-form__grid">
+      <div class="page-form__guide reveal">
+        <Eyebrow text="Before you write" />
+        <h2 id="form-guide-title" class="page-block__title">
+          What helps a review
+        </h2>
+        <ul class="page-points">
+          {guidance.map((point) => (
+            <li>
+              <Check size={16} aria-hidden="true" />
+              {point}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <form class="form-card" aria-labelledby="form-title" aria-describedby="form-notice">
+        <h2 id="form-title" class="form-card__title">
+          Your suggestion
+        </h2>
+        <p class="form-card__required" aria-hidden="true">
+          * required
+        </p>
+        <div class="form-field">
+          <label for="suggest-service">
+            Service name <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="suggest-service"
+            type="text"
+            aria-required="true"
+            placeholder="Northwind Desk"
+            autocomplete="off"
+          />
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="suggest-website">
+              Website <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="suggest-website"
+              type="url"
+              aria-required="true"
+              placeholder="https://example.com"
+              autocomplete="url"
+            />
+          </div>
+          <div class="form-field">
+            <label for="suggest-docs">
+              API docs <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="suggest-docs"
+              type="url"
+              aria-required="true"
+              placeholder="https://example.com/docs/api"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="suggest-task">
+            What should agents do with it? <span aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="suggest-task"
+            rows="4"
+            aria-required="true"
+            aria-describedby="suggest-task-hint"
+            placeholder="Create and update tickets, add internal notes, read the status of a request."
+          ></textarea>
+          <p id="suggest-task-hint" class="form-field__hint">
+            The actions an agent needs, in your words.
+          </p>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="suggest-name">
+              Your name <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="suggest-name"
+              type="text"
+              aria-required="true"
+              placeholder="Sam Rivera"
+              autocomplete="name"
+            />
+          </div>
+          <div class="form-field">
+            <label for="suggest-email">
+              Email <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="suggest-email"
+              type="email"
+              aria-required="true"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+        <div class="form-card__foot">
+          <button
+            class="button button--inverse"
+            type="button"
+            aria-disabled="true"
+            aria-describedby="form-notice"
+          >
+            Send suggestion
+          </button>
+          <p id="form-notice" class="demo-notice" role="note">
+            <Info size={16} aria-hidden="true" />
+            <span>
+              Sending is not available in this reconstruction. The form has no destination; nothing
+              you type leaves this page.
+            </span>
+          </p>
+        </div>
+      </form>
+    </div>
+  </section>
+</PageLayout>

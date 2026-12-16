@@ -1,0 +1,50 @@
+---
+// Auftrag 019: reuses an existing homepage demo (hero views, manage demos) as a decorative product
+// figure on subpages. Same contract as the hero panels: aria-hidden visual, `inert` so nothing
+// inside is focusable, a screen-reader description next to it. Synthetic data only.
+import type { DemoId } from '../../data/page-model.ts';
+import AiChatView from '../hero/views/AiChatView.astro';
+import BoardView from '../hero/views/BoardView.astro';
+import CalendarView from '../hero/views/CalendarView.astro';
+import DelegationView from '../hero/views/DelegationView.astro';
+import MentionsView from '../hero/views/MentionsView.astro';
+import SchedulesView from '../hero/views/SchedulesView.astro';
+import TableView from '../hero/views/TableView.astro';
+import TimelineView from '../hero/views/TimelineView.astro';
+import WorkflowsView from '../hero/views/WorkflowsView.astro';
+import CyclesDemo from '../sections/manage/CyclesDemo.astro';
+import DashboardsDemo from '../sections/manage/DashboardsDemo.astro';
+import GoalsDemo from '../sections/manage/GoalsDemo.astro';
+import RolesDemo from '../sections/manage/RolesDemo.astro';
+
+interface Props {
+  demo: DemoId;
+  size?: 'wide' | 'split';
+}
+const { demo, size = 'split' } = Astro.props;
+
+const demos = {
+  board: [BoardView, 'A board with issues in four columns.'],
+  table: [TableView, 'A table of issues with priority and due date.'],
+  timeline: [TimelineView, 'A timeline with bars for start and due dates.'],
+  calendar: [CalendarView, 'A month calendar with due dates.'],
+  delegation: [DelegationView, 'An issue assigned to an agent, with its progress comments.'],
+  mentions: [MentionsView, 'A comment thread where an agent is mentioned.'],
+  schedules: [SchedulesView, 'A list of recurring agent schedules.'],
+  'ai-chat': [AiChatView, 'A chat with an assistant that files a request as an issue.'],
+  workflows: [WorkflowsView, 'A workflow with triggers and actions.'],
+  goals: [GoalsDemo, 'A goal with progress, pace and a burn-up chart.'],
+  cycles: [CyclesDemo, 'A sprint board with the menu to start the next sprint.'],
+  dashboards: [DashboardsDemo, 'A dashboard with counters and a throughput chart.'],
+  roles: [RolesDemo, 'Project members and agents with their roles.'],
+} as const;
+const [Demo, description] = demos[demo];
+const manage = ['goals', 'cycles', 'dashboards', 'roles'].includes(demo);
+---
+
+<figure class:list={['page-demo', `page-demo--${size}`, { 'page-demo--manage': manage }]}>
+  <div class="page-demo__stage" aria-hidden="true" inert data-demo={demo}>
+    <Demo />
+  </div>
+  <figcaption class="sr-only">Illustration with synthetic data: {description}</figcaption>
+</figure>

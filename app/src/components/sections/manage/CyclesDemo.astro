@@ -1,0 +1,97 @@
+---
+// Auftrag 015 – S4 · C-MNG-01 "Cycles" area: synthetic sprint board with an open sprint menu and a
+// confirmation dialog (OBSERVED layout in SS-INT-MANAGE-TAB_CYCLES, own content and styling).
+// Rendered HTML/CSS, decorative and aria-hidden like the hero demo panels; the sr-only caption
+// carries the meaning. Menu items and dialog buttons are inert spans, not fake controls.
+import {
+  ArrowRightLeft,
+  CircleCheck,
+  Clock,
+  Ellipsis,
+  Pencil,
+  Plus,
+  SkipForward,
+  X,
+} from '@lucide/astro';
+import { cyclesDemo as demo } from '../content';
+
+const menuIcons = [Pencil, ArrowRightLeft, CircleCheck, SkipForward];
+const share = (demo.progress.done / demo.progress.total) * 100;
+---
+
+<figure class="goal-demo manage-demo reveal" aria-labelledby="cycles-caption">
+  <figcaption id="cycles-caption" class="sr-only">
+    Example sprint “{demo.sprint}”: {demo.progress.done} of {demo.progress.total} issues done,{' '}
+    {demo.progress.behind} behind plan. Starting the next sprint moves the 8 open issues into it.
+  </figcaption>
+  <div class="goal-demo__frame manage-demo__frame cycles-demo" aria-hidden="true">
+    <div class="goal-demo__header cycles-demo__header">
+      <strong>{demo.sprint}</strong>
+      <span class="cycles-demo__state">
+        <span class="cycles-demo__dot"></span>Active
+      </span>
+      <span class="cycles-demo__meta">{demo.dates}</span>
+      <span class="cycles-demo__goal">{demo.goal}</span>
+      <span class="cycles-demo__progress">
+        <span class="cycles-demo__bar" style={`--share: ${share}%`}></span>
+        {demo.progress.done}/{demo.progress.total}
+        <em>{demo.progress.behind} behind</em>
+      </span>
+      <span class="cycles-demo__menu-button">
+        <Ellipsis size={16} />
+      </span>
+    </div>
+    <ul class="goal-demo__subtabs">
+      <li class="is-active">Issues</li>
+      <li>Progress</li>
+    </ul>
+    <div class="cycles-board">
+      {demo.columns.map((column) => (
+        <section class="cycles-board__col" data-tone={column.tone}>
+          <p class="cycles-board__head">
+            <span class="cycles-board__status" />
+            {column.name}
+            <small>{column.count}</small>
+            <Plus size={14} class="cycles-board__add" />
+          </p>
+          {column.cards.map(([id, title, estimate, label, updated]) => (
+            <div class="cycles-card">
+              <span class="cycles-card__id">{id}</span>
+              <span class="cycles-card__title">{title}</span>
+              <span class="cycles-card__chips">
+                <span>
+                  <Clock size={11} />
+                  {estimate}
+                </span>
+                <span>{label}</span>
+              </span>
+              <span class="cycles-card__meta">Updated {updated}</span>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
+    <div class="cycles-menu">
+      {demo.menu.map((item, index) => {
+        const Icon = menuIcons[index] ?? Pencil;
+        return (
+          <span class:list={['cycles-menu__item', { 'is-highlighted': index === 3 }]}>
+            <Icon size={14} />
+            {item}
+          </span>
+        );
+      })}
+    </div>
+    <div class="cycles-dialog">
+      <p class="cycles-dialog__title">
+        {demo.dialog.title}
+        <X size={14} />
+      </p>
+      <p class="cycles-dialog__text">{demo.dialog.text}</p>
+      <p class="cycles-dialog__actions">
+        <span class="demo-button">{demo.dialog.cancel}</span>
+        <span class="demo-button demo-button--dark">{demo.dialog.confirm}</span>
+      </p>
+    </div>
+  </div>
+</figure>

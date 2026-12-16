@@ -1,0 +1,50 @@
+---
+import NavLink from '../primitives/NavLink.astro';
+// S11 · C-PH-01 rating head + C-PH-02 three review cards (352 px, gap 40). Synthetic reviews.
+import { Star } from '@lucide/astro';
+import { reviewSummary, reviews } from './content';
+import Vignette from '../art/Vignette.astro';
+---
+
+<section class="section section--reviews" aria-labelledby="reviews-title" data-section="reviews">
+  <div class="section-container">
+    <div class="reviews-head reveal">
+      <Vignette name="trophy" />
+      <h2 id="reviews-title" class="reviews-head__label">
+        Community reviews
+      </h2>
+      <p class="reviews-head__score">
+        <strong>{reviewSummary.score}</strong>
+        <span class="reviews-head__stars" aria-hidden="true">
+          {Array.from({ length: 5 }, () => (
+            <Star size={13} />
+          ))}
+        </span>
+        <span>
+          <span class="sr-only">{reviewSummary.score} out of 5,</span> from {reviewSummary.count}{' '}
+          reviews
+        </span>
+      </p>
+      <span class="reviews-head__links">
+        <NavLink id="leave-review" class="pill-link" />
+        <NavLink id="all-reviews" class="text-link" />
+      </span>
+    </div>
+    <ul class="review-cards">
+      {reviews.map((review) => (
+        <li class="review reveal">
+          <blockquote>
+            <p class="review__quote">{review.quote}</p>
+            <p class="review__text">{review.text}</p>
+          </blockquote>
+          <p class="review__author">
+            <strong>{review.name}</strong> <span>{review.note}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+    <p class="synthetic-note">
+      Example reviews written for this demonstration; the rating and the reviewers are fictional.
+    </p>
+  </div>
+</section>

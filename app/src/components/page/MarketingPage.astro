@@ -1,0 +1,53 @@
+---
+// Auftrag 019: the shared template of every marketing-type page (B1 page model): T-FEATURE-HUB,
+// T-FEATURE, T-PRICING, T-COMPARE, T-USECASE, T-DEPLOY, T-REFERRAL. Data in src/data/*.ts.
+// Auftrag 020 (VD-019-04): pages with `toc` (deploy guides) render as a guide – "On this page" as a
+// sticky side column from 1024 px (reference p-028: list at x 152, text column 416–1176), a compact
+// list above the text below 1024 px. Plain in-page links: keyboard and no-JS work natively.
+import type { MarketingPage } from '../../data/page-model.ts';
+import Blocks from './Blocks.astro';
+import PageHero from './PageHero.astro';
+import PageLayout from './PageLayout.astro';
+
+interface Props {
+  page: MarketingPage;
+}
+const { page } = Astro.props;
+const prefix = page.route.replaceAll(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const toc = page.toc
+  ? page.blocks.flatMap((block, index) =>
+      block.kind === 'quote' ? [] : [{ id: `${prefix}-block-${index}`, title: block.title }],
+    )
+  : [];
+// The breadcrumb is the kicker when it already ends in the same words (VD-019-01).
+const kicker = page.hero.kicker.toLowerCase() !== page.label.toLowerCase();
+---
+
+<PageLayout
+  title={page.title}
+  description={page.description}
+  crumbs={page.breadcrumb}
+  label={page.label}
+  class={`page--${page.template.toLowerCase()}`}
+>
+  <PageHero slot="head" hero={page.hero} kicker={kicker} />
+  {toc.length > 0 ? (
+    <div class="section-container page-guide">
+      <nav class="page-toc page-guide__toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          {toc.map((entry) => (
+            <li>
+              <a href={`#${entry.id}`}>{entry.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="page-guide__body">
+        <Blocks blocks={page.blocks} prefix={prefix} />
+      </div>
+    </div>
+  ) : (
+    <Blocks blocks={page.blocks} prefix={prefix} />
+  )}
+</PageLayout>

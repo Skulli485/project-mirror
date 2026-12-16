@@ -1,0 +1,108 @@
+---
+// P-020: template gallery (T-LIST) with the observed search field as a local filter
+// (scripts/controllers/filter-controller.ts) and "most popular first" order.
+import { Download, Eye, Search } from '@lucide/astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageLayout from '../../components/page/PageLayout.astro';
+import { EDITORIAL_NOTICE } from '../../data/blog.ts';
+import { projectTemplates, templateRoute } from '../../data/templates.ts';
+
+const popular = [...projectTemplates].sort((a, b) => b.views - a.views);
+---
+
+<PageLayout
+  title="Project templates"
+  description="Project setups for product teams, help desks, maintainers, content and events: states, labels and sample issues. Synthetic demonstration templates."
+  label="Templates"
+  class="page--t-list page--templates"
+>
+  <PageHero
+    slot="head"
+    hero={{
+      kicker: 'Template gallery',
+      title: 'Project templates',
+      lead: 'Setups other teams run their projects on. Look inside before you start a project of your own.',
+      actions: [],
+      art: 'import',
+      notice: EDITORIAL_NOTICE,
+    }}
+  />
+  <section
+    class="section page-list"
+    aria-labelledby="templates-title"
+    data-filter
+    data-filter-noun="templates"
+  >
+    <div class="section-container">
+      <h2 id="templates-title" class="sr-only">
+        All templates
+      </h2>
+      <div class="list-toolbar">
+        <div class="search-field" data-filter-field hidden>
+          <label class="sr-only" for="template-search">
+            Search templates
+          </label>
+          <Search size={16} aria-hidden="true" />
+          <input
+            id="template-search"
+            type="search"
+            placeholder="Search templates"
+            autocomplete="off"
+            data-filter-input
+          />
+        </div>
+        <p class="list-toolbar__status">
+          <span data-filter-count aria-live="polite">
+            {popular.length} templates
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Most popular first</span>
+        </p>
+      </div>
+      <ul class="template-grid">
+        {popular.map((entry) => (
+          <li
+            class="template-card reveal"
+            data-filter-item
+            data-filter-text={`${entry.title} ${entry.summary} ${entry.category} ${entry.labels.join(' ')}`}
+          >
+            <p class="template-card__meta">
+              <time datetime={entry.iso}>{entry.date}</time>
+              <span class="template-card__stats">
+                <span>
+                  <Eye size={14} aria-hidden="true" />
+                  {entry.views}
+                  <span class="sr-only">views</span>
+                </span>
+                <span>
+                  <Download size={14} aria-hidden="true" />
+                  {entry.downloads}
+                  <span class="sr-only">downloads</span>
+                </span>
+              </span>
+            </p>
+            <h3 class="template-card__title">
+              <a href={templateRoute(entry)}>{entry.title}</a>
+            </h3>
+            <p class="template-card__text">{entry.summary}</p>
+            <p class="template-card__tag">{entry.category}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="list-empty" data-filter-empty hidden>
+        No template matches. Clear the search to see all templates.
+      </p>
+    </div>
+  </section>
+  <section class="section section--band" aria-labelledby="share-title">
+    <div class="section-container page-cta">
+      <h2 id="share-title" class="page-block__title">
+        Share the setup your team runs on
+      </h2>
+      <p class="page-block__lead">
+        Publishing your own template needs an account. Accounts are not part of this reconstruction,
+        so sharing is not available here.
+      </p>
+    </div>
+  </section>
+</PageLayout>

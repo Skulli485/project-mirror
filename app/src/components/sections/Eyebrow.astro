@@ -1,0 +1,11 @@
+---
+// C-GLB-06 – mono kicker with a trailing hairline. Deliberately a <p>, not a heading (measured:
+// the reference kicker carries no heading semantics).
+interface Props {
+  text: string;
+  class?: string;
+}
+const { text, class: className } = Astro.props;
+---
+
+<p class:list={['eyebrow', className]}>{text}</p>

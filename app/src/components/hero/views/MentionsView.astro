@@ -1,0 +1,34 @@
+---
+import { AtSign, FileText } from '@lucide/astro';
+import AppFrame from './AppFrame.astro';
+---
+
+<AppFrame eyebrow="LHS-6 · In progress" title="Tune dark-mode status contrast">
+  <div class="comment-thread">
+    <article>
+      <span class="comment-avatar">OH</span>
+      <div>
+        <strong>Omar</strong>
+        <small>9:42</small>
+        <p>
+          <AtSign size={14} /> Scribe, turn the notes into a concise implementation brief.
+        </p>
+      </div>
+    </article>
+    <article class="is-agent">
+      <span class="agent-orb">S</span>
+      <div>
+        <strong>Scribe</strong>
+        <small>9:43</small>
+        <p>I grouped the affected tokens, contrast targets, and verification steps.</p>
+        <div class="draft-card">
+          <FileText size={17} />
+          <span>
+            <b>Dark theme contrast brief</b>
+            <small>Draft · 6 checks</small>
+          </span>
+        </div>
+      </div>
+    </article>
+  </div>
+</AppFrame>

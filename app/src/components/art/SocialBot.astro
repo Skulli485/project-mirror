@@ -1,0 +1,68 @@
+---
+// S6 · A-CNV-13 / C-GLB-04 (Auftrag 017-B): fixed social bot. Mira holds a kite; the six pennants
+// on its tail name the planned channels (HTML over the decorative SVG). Social symbols are neutral
+// Lucide icons (ADR-009 option B, A-BRAND-01). Project Mirror has no profiles yet, so the pennants
+// are not links: no fake destinations, not focusable, announced as "not available yet" (DL-080,
+// Auftrag 018). Turn them back into links only once real profile URLs exist.
+// Float AN-LOOP-04 and the kite sway run only while the page is visible and can be paused;
+// the pointer lean (±6°) is off under reduced motion and while paused.
+import { Camera, Code, MessagesSquare, Newspaper, Pause, Play, Rss, Video } from '@lucide/astro';
+import { socialBot } from '../../illustrations/scenes.ts';
+
+const bot = socialBot();
+const channels = [
+  { label: 'Source code', slug: 'source', icon: Code },
+  { label: 'Community', slug: 'community', icon: MessagesSquare },
+  { label: 'Release feed', slug: 'feed', icon: Rss },
+  { label: 'Video channel', slug: 'video', icon: Video },
+  { label: 'Photo stream', slug: 'photos', icon: Camera },
+  { label: 'Newsletter', slug: 'newsletter', icon: Newspaper },
+];
+const links = channels.map((channel, index) => {
+  const pennant = bot.pennants[index] ?? { x: 0, y: 0 };
+  return { ...channel, x: pennant.x / bot.width, y: pennant.y / bot.height };
+});
+---
+
+<aside
+  class="social-bot"
+  aria-label="Project Mirror channels"
+  data-art="A-CNV-13"
+  data-art-kind="bot"
+  data-art-pausable
+  data-social-bot
+  data-bot-feet={bot.feet.join(' ')}
+  data-bot-hand={bot.hand.join(' ')}
+  data-bot-kite={bot.kiteBottom.join(' ')}
+>
+  <div class="social-bot__float">
+    <svg
+      class="art"
+      viewBox={`0 0 ${bot.width} ${bot.height}`}
+      aria-hidden="true"
+      focusable="false"
+      set:html={bot.body}
+    />
+    <ul class="social-bot__links">
+      {links.map((link) => (
+        <li style={`--x:${link.x.toFixed(4)};--y:${link.y.toFixed(4)}`}>
+          <span class="social-bot__link" data-channel={link.slug} data-unavailable>
+            <link.icon size={15} aria-hidden="true" />
+            <span class="sr-only">{link.label} (not available yet)</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <button
+    type="button"
+    class="marquee-toggle art-toggle"
+    data-art-toggle
+    data-subject="mascot animation"
+    aria-label="Pause mascot animation"
+    title="Pause mascot animation"
+  >
+    <Pause size={12} aria-hidden="true" data-art-pause-icon />
+    <Play size={12} aria-hidden="true" data-art-play-icon />
+  </button>
+</aside>

@@ -1,0 +1,37 @@
+---
+import { issues } from '../demo-data';
+---
+
+<div class="demo-view demo-view--table">
+  <div class="demo-toolbar">
+    <strong>All issues</strong>
+    <span>9 results</span>
+    <button type="button" tabindex="-1">
+      Columns
+    </button>
+  </div>
+  <div class="issue-table" role="table" aria-label="Synthetic Lighthouse issues">
+    <div class="issue-table__row issue-table__head" role="row">
+      <span>Issue</span>
+      <span>Priority</span>
+      <span>Label</span>
+      <span>Due</span>
+      <span>Owner</span>
+    </div>
+    {issues.slice(0, 7).map((issue) => (
+      <div class="issue-table__row" role="row">
+        <span>
+          <small>{issue.key}</small>
+          <span class="issue-table__title">{issue.title}</span>
+        </span>
+        <span>{issue.priority}</span>
+        <span>
+          <i data-label={issue.label}></i>
+          {issue.label}
+        </span>
+        <span>{issue.due}</span>
+        <span>{issue.person.toUpperCase()}</span>
+      </div>
+    ))}
+  </div>
+</div>

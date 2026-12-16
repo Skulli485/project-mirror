@@ -1,0 +1,41 @@
+---
+// Auftrag 015 – S4 · C-GLB-03 consent notice (REQ-GLB-04). Reference: fixed card bottom right
+// (448 × 62 at 1440 px), Decline/Accept, reopened from the footer "Cookie settings" (OBSERVED).
+// Project Mirror has no trackers and sets no cookies, so the notice says exactly that and only
+// stores the answer in localStorage (consent-model.ts). Non-modal: no focus trap, the page stays
+// usable. Escape closes; an outside click closes it only when it was reopened from the footer.
+// Rendered hidden; consent-controller.ts shows it when no valid answer is stored.
+---
+
+<div
+  id="cookie-notice"
+  class="consent"
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="consent-title"
+  aria-describedby="consent-text"
+  data-consent
+  hidden
+>
+  <div class="consent__copy">
+    <p id="consent-title" class="sr-only">
+      Cookies and tracking
+    </p>
+    <p id="consent-text" class="consent__text">
+      No cookies, analytics or ads here. Your answer only stays in this browser.
+      <span class="consent__current" data-consent-current hidden></span>
+    </p>
+  </div>
+  <div class="consent__actions">
+    <button type="button" class="consent__button" data-consent-choice="declined">
+      Decline
+    </button>
+    <button
+      type="button"
+      class="consent__button consent__button--primary"
+      data-consent-choice="accepted"
+    >
+      Accept
+    </button>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+---
+import NavLink from '../primitives/NavLink.astro';
+// S12 · C-CHG-01 head, C-CHG-02 "next release" marquee (96 s), C-CHG-03 release list as <ol>
+// (rows 360 / 720, stacked below 640 px). Band background. Synthetic versions and contributors.
+import { ArrowRight } from '@lucide/astro';
+import Avatar from './Avatar.astro';
+import Vignette from '../art/Vignette.astro';
+import Marquee from './Marquee.astro';
+import SectionHead from './SectionHead.astro';
+import { nextRelease, releases } from './content';
+import { releaseRoute } from '../../data/releases.ts';
+---
+
+<section
+  class="section section--band section--changelog"
+  aria-labelledby="changelog-title"
+  data-section="changelog"
+>
+  <div class="section-container">
+    <SectionHead id="changelog-title" kicker="Changelog" title={['What shipped lately']}>
+      <NavLink id="releases" class="text-link text-link--mono">
+        View all releases
+        <ArrowRight size={14} aria-hidden="true" />
+      </NavLink>
+    </SectionHead>
+    <div class="next-release reveal">
+      <Vignette name="megaphone" />
+      <h3 class="next-release__title">
+        Next release{' '}
+        <small>
+          <span class="next-release__dot" aria-hidden="true"></span>
+          {nextRelease.changes} changes on main
+        </small>
+      </h3>
+      <Marquee
+        items={nextRelease.items}
+        label="Changes waiting for the next release"
+        speed="changelog"
+        subject="release changes"
+      />
+    </div>
+    <ol class="release-list">
+      {releases.map((release) => (
+        <li class="release reveal">
+          <div class="release__meta">
+            <h3 class="release__version">
+              <a href={releaseRoute(release)}>{release.version}</a>
+            </h3>
+            <span class="release__date">
+              <time datetime={release.iso}>{release.date}</time>
+              {release.latest && <span class="release__latest">Latest</span>}
+            </span>
+            <span class="release__people">
+              <span class="sr-only">
+                {release.contributors.length + release.extra} contributors
+              </span>
+              {release.contributors.map((initials) => (
+                <Avatar initials={initials} size={22} />
+              ))}
+              {release.extra > 0 && <small aria-hidden="true">+{release.extra}</small>}
+            </span>
+          </div>
+          <p class="release__summary">{release.summary}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

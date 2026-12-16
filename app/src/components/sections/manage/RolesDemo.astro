@@ -1,0 +1,139 @@
+---
+// Auftrag 015 – S4 · C-MNG-01 "Roles" area: synthetic members table with roles and the role
+// editor with a permission matrix (OBSERVED layout in SS-INT-MANAGE-TAB_ROLES, own content and
+// styling). Decorative and aria-hidden like the hero demo panels; checkboxes and selects are inert
+// spans, not fake controls. The sr-only caption carries the meaning.
+import {
+  Bot,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Inbox,
+  LayoutDashboard,
+  Minus,
+  RefreshCw,
+  Target,
+  Users,
+  Workflow,
+  X,
+} from '@lucide/astro';
+import Avatar from '../Avatar.astro';
+import { rolesDemo as demo } from '../content';
+
+const nav = [
+  [Inbox, 'Inbox'],
+  [LayoutDashboard, 'Dashboards'],
+  [Target, 'Goals'],
+  [RefreshCw, 'Cycles'],
+  [Clock, 'Schedules'],
+  [Workflow, 'Workflows'],
+  [Users, 'Members'],
+] as const;
+const people = demo.members.filter((member) => !member[5]).length;
+const agents = demo.members.length - people;
+---
+
+<figure class="goal-demo manage-demo reveal" aria-labelledby="roles-caption">
+  <figcaption id="roles-caption" class="sr-only">
+    Example project “{demo.project}” with {people} people and {agents} agents. The Contributor role
+    may read, create and edit work items and cycles, but not delete them.
+  </figcaption>
+  <div class="goal-demo__frame manage-demo__frame roles-demo" aria-hidden="true">
+    <div class="roles-demo__nav">
+      <p class="roles-demo__project">
+        <span class="roles-demo__logo">L</span>
+        {demo.project}
+      </p>
+      <ul>
+        {nav.map(([Icon, label]) => (
+          <li class:list={{ 'is-active': label === 'Members' }}>
+            <Icon size={13} />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="roles-demo__main">
+      <p class="roles-demo__crumbs">
+        {demo.breadcrumb.map((part, index) => (
+          <>
+            {index > 0 && <ChevronRight size={12} />}
+            <span>{part}</span>
+          </>
+        ))}
+      </p>
+      <p class="roles-demo__title">Members</p>
+      <p class="roles-demo__hint">People and agents with access to this project.</p>
+      <ul class="goal-demo__subtabs roles-demo__filters">
+        {demo.filters.map((filter, index) => (
+          <li class:list={{ 'is-active': index === 0 }}>{filter}</li>
+        ))}
+      </ul>
+      <div class="roles-table">
+        <p class="roles-table__head">
+          <span>Member</span>
+          <span>Role</span>
+          <span class="roles-table__tz">Timezone</span>
+        </p>
+        {demo.members.map(([initials, name, handle, role, zone, agent]) => (
+          <p class:list={['roles-table__row', { 'is-agent': agent }]}>
+            <span class="roles-table__who">
+              {agent ? (
+                <span class="roles-table__bot">
+                  <Bot size={14} />
+                </span>
+              ) : (
+                <Avatar initials={initials} size={28} />
+              )}
+              <span>
+                <strong>{name}</strong>
+                <small>{agent ? 'Agent' : handle}</small>
+              </span>
+            </span>
+            <span
+              class:list={[
+                'roles-table__select',
+                { 'is-focused': role === 'Contributor' && !agent },
+              ]}
+            >
+              {role}
+              <ChevronDown size={12} />
+            </span>
+            <span class="roles-table__tz">{zone}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+    <div class="roles-editor">
+      <p class="roles-editor__title">
+        {demo.editor.title}
+        <X size={14} />
+      </p>
+      <p class="roles-editor__label">Name</p>
+      <span class="roles-editor__field">{demo.editor.name}</span>
+      <div class="roles-matrix">
+        <p class="roles-matrix__row roles-matrix__row--head">
+          <span>Resource</span>
+          {demo.editor.actions.map((action) => (
+            <span>{action}</span>
+          ))}
+        </p>
+        {demo.editor.resources.map(([resource, allowed]) => (
+          <p class="roles-matrix__row">
+            <span>{resource}</span>
+            {allowed.map((ok) => (
+              <span class:list={['roles-matrix__box', { 'is-on': ok }]}>
+                {ok ? <Check size={11} /> : <Minus size={11} class="roles-matrix__off" />}
+              </span>
+            ))}
+          </p>
+        ))}
+      </div>
+      <p class="cycles-dialog__actions">
+        <span class="demo-button">{demo.editor.cancel}</span>
+        <span class="demo-button demo-button--dark">{demo.editor.save}</span>
+      </p>
+    </div>
+  </div>
+</figure>

@@ -1,0 +1,10 @@
+---
+// T-TEXT (data/text-pages.ts).
+import TextPage from '../components/page/TextPage.astro';
+import { textPages } from '../data/text-pages.ts';
+
+const page = textPages.find((entry) => entry.route === '/terms');
+if (!page) throw new Error('Missing text page /terms');
+---
+
+<TextPage page={page} />

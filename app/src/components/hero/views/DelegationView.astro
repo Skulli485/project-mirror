@@ -1,0 +1,42 @@
+---
+import { CircleCheckBig, Paperclip, Play } from '@lucide/astro';
+import AppFrame from './AppFrame.astro';
+---
+
+<AppFrame eyebrow="LHS-8 · In review" title="Resolve a duplicate invoice">
+  <div class="issue-detail">
+    <p>Trace the duplicate charge, summarize the cause, and prepare a safe correction.</p>
+    <div class="issue-detail__actions">
+      <span>
+        <Paperclip size={13} /> Attachment
+      </span>
+      <span>
+        <Play size={13} /> Agent run
+      </span>
+    </div>
+    <nav>
+      <strong>Activity</strong>
+      <span>Comments 3</span>
+      <span>History</span>
+      <span>Agent runs 1</span>
+    </nav>
+    <ol class="activity-list">
+      <li>
+        <i class="agent-orb">S</i>
+        <div>
+          <strong>Sorter accepted the assignment</strong>
+          <p>Checked the invoice trail and isolated one repeated event.</p>
+          <small>7 minutes ago</small>
+        </div>
+      </li>
+      <li>
+        <CircleCheckBig size={20} />
+        <div>
+          <strong>Correction plan ready</strong>
+          <p>Reverse the duplicate item and preserve the original audit entry.</p>
+          <small>2 minutes ago</small>
+        </div>
+      </li>
+    </ol>
+  </div>
+</AppFrame>

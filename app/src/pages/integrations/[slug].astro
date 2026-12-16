@@ -1,0 +1,98 @@
+---
+// P-034: integration page (T-DETAIL) – tools with read/write access, use cases, related tiles.
+import type { GetStaticPaths } from 'astro';
+import Blocks from '../../components/page/Blocks.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageLayout from '../../components/page/PageLayout.astro';
+import { integrationGroups, integrationRoute, integrations } from '../../data/integrations.ts';
+
+export const getStaticPaths = (() =>
+  integrations.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const group = integrationGroups.find((candidate) => candidate.id === entry.group);
+const related = integrations
+  .filter((other) => other.slug !== entry.slug)
+  .sort((a, b) => Number(b.group === entry.group) - Number(a.group === entry.group))
+  .slice(0, 3)
+  .map(integrationRoute);
+const reads = entry.tools.filter((tool) => tool.access === 'read').length;
+---
+
+<PageLayout
+  title={`${entry.name} integration for agents`}
+  description={`${entry.summary} ${entry.tools.length} agent tools, keys kept on the server. Generic demonstration integration.`}
+  crumbs={[{ label: 'Integrations', href: '/integrations' }]}
+  label={entry.name}
+  class="page--t-detail page--integration"
+>
+  <PageHero
+    slot="head"
+    hero={{
+      kicker: group?.title ?? 'Integration',
+      title: entry.name,
+      lead: entry.summary,
+      actions: [],
+      art: 'integrate',
+      notice:
+        entry.status === 'in development'
+          ? 'In development: this integration is planned and not usable. Demonstration content, nothing connects to a real service.'
+          : 'Demonstration content: a generic, invented integration. Nothing in this reconstruction connects to a real service or stores a key.',
+    }}
+  />
+  <Blocks
+    prefix="integration"
+    blocks={[
+      {
+        kind: 'table',
+        eyebrow: `${entry.tools.length} tools · ${entry.plan} plan`,
+        title: 'Tools an agent can use',
+        lead: `${reads} read and ${entry.tools.length - reads} write tools. Each tool is turned on per agent.`,
+        columns: ['Tool', 'What it does', 'Access'],
+        rows: entry.tools.map((tool) => [
+          tool.name,
+          tool.text,
+          tool.access === 'read' ? 'Read' : 'Write',
+        ]),
+      },
+      {
+        kind: 'steps',
+        eyebrow: 'Setup',
+        title: 'From key to first call',
+        steps: [
+          {
+            title: 'Add the key once',
+            text: 'An admin adds the service key for the whole workspace. It is checked before it is saved.',
+          },
+          {
+            title: 'Choose tools per agent',
+            text: 'Turn on only the tools an agent needs. Write tools are off until someone turns them on.',
+          },
+          {
+            title: 'Review the run',
+            text: 'Every call appears in the agent run with its input and result.',
+          },
+        ],
+      },
+      {
+        kind: 'grid',
+        eyebrow: 'Use cases',
+        title: 'What teams use it for',
+        items: entry.useCases.map((useCase, index) => ({
+          icon: index % 2 === 0 ? 'bot' : 'zap',
+          title: useCase,
+          text: 'An agent prepares the work; a person reviews it before anything is final.',
+        })),
+      },
+      {
+        kind: 'cards',
+        eyebrow: 'Related',
+        title: 'Other integrations',
+        routes: related,
+      },
+    ]}
+  />
+</PageLayout>

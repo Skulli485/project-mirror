@@ -1,0 +1,51 @@
+---
+// Auftrag 019: frame of every public subpage – BaseLayout (theme, header, bot, consent, OG meta),
+// breadcrumb trail for back navigation, main landmark and the shared footer. Titles follow
+// "<page> | Project Mirror"; no production domain is invented for metadata (DL-081).
+// Auftrag 020 (VD-019-02): breadcrumb and page head sit in one framed hero band (reference
+// p-006/p-028/p-037/p-041: 1280-px frame with hairlines and dot grid, content inset to 1136 px).
+// Pages pass their head through the `head` slot; the band is purely decorative CSS, so it adds no
+// layout shift and needs no JavaScript.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Footer from '../chrome/Footer.astro';
+import '../../styles/pages.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Parent pages, outermost first; the current page is appended from `label`. */
+  crumbs?: readonly { label: string; href: string }[];
+  label?: string;
+  class?: string;
+}
+const { title, description, crumbs = [], label, class: className } = Astro.props;
+const trail = [{ label: 'Home', href: '/' }, ...crumbs];
+---
+
+<BaseLayout title={`${title} | Project Mirror`} description={description}>
+  <main id="main-content" class:list={['page', className]} data-page>
+    <div class="page-band">
+      {label && (
+        <nav class="page-crumbs section-container" aria-label="Breadcrumb">
+          <ol>
+            {trail.map((crumb) => (
+              <li>
+                <a href={crumb.href}>{crumb.label}</a>
+              </li>
+            ))}
+            <li>
+              <span aria-current="page">{label}</span>
+            </li>
+          </ol>
+        </nav>
+      )}
+      <slot name="head" />
+    </div>
+    <slot />
+  </main>
+  <Footer />
+  <script>
+    import '../../scripts/controllers/tabs-controller';
+    import '../../scripts/controllers/filter-controller';
+  </script>
+</BaseLayout>

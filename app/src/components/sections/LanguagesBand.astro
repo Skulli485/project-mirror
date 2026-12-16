@@ -1,0 +1,20 @@
+---
+// S03 · C-LANG-01 – languages marquee band (40 s loop, edge mask). Kicker left, track right;
+// stacked on mobile.
+import Marquee from './Marquee.astro';
+import { languages } from './content';
+---
+
+<section class="languages-band" aria-labelledby="languages-title" data-section="languages">
+  <div class="section-container languages-band__inner reveal">
+    <h2 id="languages-title" class="languages-band__kicker">
+      {languages.length} languages
+    </h2>
+    <Marquee
+      items={languages}
+      label="Available interface languages"
+      speed="languages"
+      subject="language list"
+    />
+  </div>
+</section>

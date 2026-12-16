@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build output and caches
+dist/
+.astro/
+*.tsbuildinfo
+
+# Test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+coverage/
+
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+.herenow/
+**/.herenow/
+
+# Logs and temporary files
+npm-debug.log*
+*.log
+tmp/
+temp/
+*.tmp
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.sw?
+.DS_Store
+Thumbs.db
+desktop.ini

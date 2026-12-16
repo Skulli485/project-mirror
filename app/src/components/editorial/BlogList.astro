@@ -1,0 +1,134 @@
+---
+// Auftrag 019: T-LIST for the blog (P-022 first page, P-038 later pages, P-036 categories).
+// Category chips with counts are the observed filter (links, no script); pagination links to
+// /blog/page/N. The first page shows one featured post, four cards and a compact list.
+import type { CollectionEntry } from 'astro:content';
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import {
+  EDITORIAL_NOTICE,
+  blogCategories,
+  blogCategory,
+  blogPageRoute,
+  type BlogCategory,
+} from '../../data/blog.ts';
+import PageHero from '../page/PageHero.astro';
+import PageLayout from '../page/PageLayout.astro';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  /** Posts shown on this page, newest first. */
+  posts: readonly CollectionEntry<'blog'>[];
+  /** Every post (for chip counts). */
+  all: readonly CollectionEntry<'blog'>[];
+  page: number;
+  pages: number;
+  category?: BlogCategory;
+}
+const { posts, all, page, pages, category } = Astro.props;
+const current = category ? blogCategory(category) : undefined;
+const first = !current && page === 1;
+const [featured, ...rest] = posts;
+const cards = first ? rest.slice(0, 4) : [];
+const more = first ? rest.slice(4) : posts;
+const count = (slug: BlogCategory) => all.filter((post) => post.data.category === slug).length;
+
+const title = current
+  ? `${current.label} | Blog`
+  : page > 1
+    ? `Blog, page ${page}`
+    : 'Blog: build notes, design decisions and guides';
+const description = current
+  ? `${current.description} Synthetic demonstration posts of the Project Mirror reconstruction.`
+  : `Notes from building a calm planning tool: build notes, design decisions and guides${page > 1 ? `, page ${page}` : ''}. Synthetic demonstration posts.`;
+const label = current ? current.label : page > 1 ? `Page ${page}` : 'Blog';
+const crumbs = current || page > 1 ? [{ label: 'Blog', href: '/blog' }] : [];
+---
+
+<PageLayout {title} {description} {crumbs} {label} class="page--t-list page--blog">
+  <PageHero
+    slot="head"
+    hero={{
+      kicker: current ? 'Blog category' : 'Blog',
+      title: current ? current.label : 'Notes from building a calm planner',
+      lead: current
+        ? current.description
+        : 'Build notes, design decisions and short guides for planning work with a small team.',
+      actions: [],
+      art: 'megaphone',
+      notice: EDITORIAL_NOTICE,
+    }}
+  />
+  {/* Auftrag 020 (VD-019-06, reference p-022 re-check): category tabs close the hero band. */}
+  <nav slot="head" class="section-container chip-nav chip-nav--tabs" aria-label="Blog categories">
+    <ul>
+      <li>
+        <a class="chip" href="/blog" aria-current={!current ? 'page' : undefined}>
+          All posts <span class="chip__count">{all.length}</span>
+        </a>
+      </li>
+      {blogCategories.map((entry) => (
+        <li>
+          <a
+            class="chip"
+            href={`/blog/category/${entry.slug}`}
+            aria-current={current?.slug === entry.slug ? 'page' : undefined}
+          >
+            {entry.label} <span class="chip__count">{count(entry.slug)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <section class="section page-list" aria-labelledby="posts-title">
+    <div class="section-container">
+      <h2 id="posts-title" class="sr-only">
+        {current ? `Posts in ${current.label}` : page > 1 ? `Posts, page ${page}` : 'Posts'}
+      </h2>
+      {first && featured && (
+        <div class="post-lead">
+          <PostCard post={featured} variant="featured" level="h3" />
+          <div class="post-grid">
+            {cards.map((post) => (
+              <PostCard {post} variant="card" level="h3" />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {more.length > 0 && (
+        <div class="post-more">
+          {first && <h2 class="post-more__title">More posts</h2>}
+          <div class="post-rows">
+            {(first ? more : posts).map((post) => (
+              <PostCard {post} variant={first ? 'row' : 'card'} level="h3" />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {pages > 1 && !current && (
+        <nav class="pager" aria-label="Blog pages">
+          {page > 1 ? (
+            <a class="pager__link" href={blogPageRoute(page - 1)} rel="prev">
+              <ArrowLeft size={16} aria-hidden="true" />
+              Newer posts
+            </a>
+          ) : (
+            <span />
+          )}
+          <span class="pager__status">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <a class="pager__link" href={blogPageRoute(page + 1)} rel="next">
+              Older posts
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
+    </div>
+  </section>
+</PageLayout>

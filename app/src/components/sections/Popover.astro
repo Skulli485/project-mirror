@@ -1,0 +1,37 @@
+---
+// Auftrag 015 – S4 shared non-modal popover (C-AGT-03 "more", C-MNG-02 "Health").
+// Disclosure pattern: a real <button> with aria-expanded/aria-controls toggles a panel below it.
+// Pointer hover (fine pointers) previews the panel, click pins it; Escape, an outside click or
+// moving focus away closes it. No focus trap (not modal). The panel holds no interactive content.
+// Positioning/flip and viewport clamping: popover-controller.ts. Motion: sections.css (DESIGN,
+// reference timing UNVERIFIED – MOTION_SPECIFICATIONS §9).
+interface Props {
+  id: string;
+  label: string;
+  class?: string;
+  triggerClass?: string;
+}
+const { id, label, class: className, triggerClass } = Astro.props;
+---
+
+<div class:list={['popover', className]} data-popover>
+  <button
+    type="button"
+    class:list={['popover__trigger', triggerClass]}
+    aria-expanded="false"
+    aria-controls={`${id}-panel`}
+    data-popover-trigger
+  >
+    <slot name="trigger" />
+  </button>
+  <div
+    class="popover__panel"
+    id={`${id}-panel`}
+    role="group"
+    aria-label={label}
+    data-popover-panel
+    hidden
+  >
+    <slot />
+  </div>
+</div>

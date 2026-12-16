@@ -1,0 +1,47 @@
+---
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import { issues } from '../demo-data';
+const days = Array.from({ length: 35 }, (_, i) => i - 2);
+---
+
+<div class="demo-view demo-view--calendar">
+  <header class="calendar-head">
+    <div>
+      <button type="button" tabindex="-1">
+        <ChevronLeft size={14} />
+      </button>
+      <strong>November 2026</strong>
+      <button type="button" tabindex="-1">
+        <ChevronRight size={14} />
+      </button>
+    </div>
+    <button type="button" tabindex="-1">
+      Today
+    </button>
+  </header>
+  <div class="calendar-layout">
+    <aside>
+      <strong>No due date</strong>
+      {issues.slice(7).map((issue) => (
+        <span>
+          <small>{issue.key}</small>
+          {issue.title}
+        </span>
+      ))}
+    </aside>
+    <div class="calendar-grid">
+      <div class="calendar-weekdays">
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+          <b>{day}</b>
+        ))}
+      </div>
+      {days.map((day, index) => (
+        <div class:list={['calendar-day', { 'is-muted': day < 1 || day > 30 }]}>
+          <span>{day < 1 ? 31 + day : day > 30 ? day - 30 : day}</span>
+          {index > 5 && index % 4 === 0 && <em>{issues[index % issues.length]!.key}</em>}
+          {index > 7 && index % 7 === 0 && <em class="is-secondary">Review</em>}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

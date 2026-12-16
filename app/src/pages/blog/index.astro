@@ -1,0 +1,8 @@
+---
+import BlogList from '../../components/editorial/BlogList.astro';
+import { pageCount, pageSlice, sortedPosts } from '../../data/blog-posts.ts';
+
+const all = await sortedPosts();
+---
+
+<BlogList posts={pageSlice(all, 1)} {all} page={1} pages={pageCount(all.length)} />

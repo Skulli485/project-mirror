@@ -1,0 +1,90 @@
+---
+// P-033: template page (T-DETAIL) – what a template contains. No download in this reconstruction.
+import type { GetStaticPaths } from 'astro';
+import { Download, Eye } from '@lucide/astro';
+import Blocks from '../../components/page/Blocks.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageLayout from '../../components/page/PageLayout.astro';
+import { projectTemplates, templateRoute } from '../../data/templates.ts';
+
+export const getStaticPaths = (() =>
+  projectTemplates.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+const related = projectTemplates
+  .filter((other) => other.slug !== entry.slug)
+  .sort((a, b) => Number(b.category === entry.category) - Number(a.category === entry.category))
+  .slice(0, 3)
+  .map(templateRoute);
+---
+
+<PageLayout
+  title={`${entry.title} template`}
+  description={`${entry.summary} States, labels and sample issues of a synthetic demonstration template.`}
+  crumbs={[{ label: 'Templates', href: '/templates' }]}
+  label={entry.title}
+  class="page--t-detail page--template"
+>
+  <PageHero
+    slot="head"
+    hero={{
+      kicker: `${entry.category} template`,
+      title: entry.title,
+      lead: entry.summary,
+      actions: [],
+      art: 'import',
+      notice:
+        'Demonstration template: there is no download or import in this reconstruction. The page shows what the template contains.',
+    }}
+  />
+  <div class="section-container template-facts">
+    <span>
+      Published <time datetime={entry.iso}>{entry.date}</time>
+    </span>
+    <span>
+      <Eye size={14} aria-hidden="true" />
+      {entry.views} views
+    </span>
+    <span>
+      <Download size={14} aria-hidden="true" />
+      {entry.downloads} downloads (demo numbers)
+    </span>
+  </div>
+  <Blocks
+    prefix="template"
+    blocks={[
+      {
+        kind: 'steps',
+        eyebrow: 'Workflow',
+        title: 'States an issue moves through',
+        steps: entry.states.map((state, index) => ({
+          title: state,
+          text:
+            index === 0
+              ? 'Where new issues start.'
+              : index === entry.states.length - 1
+                ? 'Finished work ends here.'
+                : `Step ${index + 1} of ${entry.states.length}.`,
+        })),
+      },
+      {
+        kind: 'table',
+        eyebrow: 'Inside',
+        title: 'Sample issues',
+        lead: `Labels: ${entry.labels.join(', ')}. Suggested views: ${entry.suggestedViews.join(', ')}.`,
+        columns: ['Issue', 'State', 'Label'],
+        rows: entry.issues.map((issue) => [issue.title, issue.state, issue.label]),
+        note: `Fits: ${entry.fits}`,
+      },
+      {
+        kind: 'cards',
+        eyebrow: 'More templates',
+        title: 'Other setups to look at',
+        routes: related,
+      },
+    ]}
+  />
+</PageLayout>

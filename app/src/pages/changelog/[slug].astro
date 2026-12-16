@@ -1,0 +1,124 @@
+---
+// P-032: release page (T-DETAIL) – highlights with anchors, smaller changes, previous/next version.
+// Auftrag 021 (DL-097): "In this release" uses the same left guide column as articles (p-037);
+// below 1024 px it precedes the text.
+import type { GetStaticPaths } from 'astro';
+import { ArrowLeft, ArrowRight, Info } from '@lucide/astro';
+import PageLayout from '../../components/page/PageLayout.astro';
+import Avatar from '../../components/sections/Avatar.astro';
+import Eyebrow from '../../components/sections/Eyebrow.astro';
+import { EDITORIAL_NOTICE } from '../../data/blog.ts';
+import {
+  changeKindLabel,
+  releaseList,
+  releaseRoute,
+  type ChangeKind,
+} from '../../data/releases.ts';
+
+export const getStaticPaths = (() =>
+  releaseList.map((entry, index) => ({
+    params: { slug: entry.slug },
+    props: { entry, newer: releaseList[index - 1], older: releaseList[index + 1] },
+  }))) satisfies GetStaticPaths;
+
+const { entry, newer, older } = Astro.props;
+const kinds: ChangeKind[] = ['new', 'improved', 'fixed'];
+---
+
+<PageLayout
+  title={`${entry.version}: ${entry.highlights
+    .slice(0, 2)
+    .map((highlight) => highlight.title)
+    .join(', ')}`}
+  description={`Release notes for ${entry.version} (${entry.date}): ${entry.summary}`}
+  crumbs={[{ label: 'Changelog', href: '/changelog' }]}
+  label={entry.version}
+  class="page--t-detail page--release page--with-toc"
+>
+  <header slot="head" class="section-container article__head article__head--band">
+    <Eyebrow text="Release notes" />
+    <h1 id="article-title" class="page-hero__title article__title">
+      {entry.version}
+    </h1>
+    <p class="article__lead">{entry.summary}</p>
+    <p class="article__byline">
+      <time datetime={entry.iso}>{entry.date}</time>
+      {entry.latest && <span class="release__latest">Latest</span>}
+      <span aria-hidden="true">·</span>
+      <span class="release__people">
+        {entry.contributors.map((initials) => (
+          <Avatar initials={initials} size={22} />
+        ))}
+      </span>
+      <span>{entry.contributors.length + entry.extra} contributors</span>
+    </p>
+    <p class="demo-notice" role="note">
+      <Info size={16} aria-hidden="true" />
+      <span>{EDITORIAL_NOTICE}</span>
+    </p>
+  </header>
+  <div class="section-container page-guide page-guide--article">
+    <nav class="page-toc page-guide__toc" aria-label="In this release">
+      <p>In this release</p>
+      <ol>
+        {entry.highlights.map((highlight) => (
+          <li>
+            <a href={`#${highlight.id}`}>{highlight.title}</a>
+          </li>
+        ))}
+        <li>
+          <a href="#other-changes">Other changes</a>
+        </li>
+      </ol>
+    </nav>
+    <article class="article page-guide__body" aria-labelledby="article-title">
+      <div class="prose article__body">
+        {entry.highlights.map((highlight) => (
+          <section class="release-highlight" aria-labelledby={highlight.id}>
+            <p class:list={['change-kind', `change-kind--${highlight.kind}`]}>
+              {changeKindLabel[highlight.kind]}
+            </p>
+            <h2 id={highlight.id}>{highlight.title}</h2>
+            <p>{highlight.text}</p>
+          </section>
+        ))}
+        <section aria-labelledby="other-changes">
+          <h2 id="other-changes">Other changes</h2>
+          {kinds.map((kind) =>
+            entry.notes[kind].length > 0 ? (
+              <>
+                <h3>{changeKindLabel[kind]}</h3>
+                <ul>
+                  {entry.notes[kind].map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </>
+            ) : null,
+          )}
+        </section>
+      </div>
+      <nav class="pager article__foot" aria-label="Other releases">
+        {newer ? (
+          <a class="pager__link" href={releaseRoute(newer)} rel="prev">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Newer: {newer.version}
+          </a>
+        ) : (
+          <a class="pager__link" href="/changelog">
+            <ArrowLeft size={16} aria-hidden="true" />
+            All releases
+          </a>
+        )}
+        {older ? (
+          <a class="pager__link" href={releaseRoute(older)} rel="next">
+            Older: {older.version}
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </article>
+  </div>
+</PageLayout>

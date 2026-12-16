@@ -1,0 +1,190 @@
+---
+// Auftrag 015 – S4 · C-MNG-01 "Dashboards" area: synthetic widget grid with counters, a grouped
+// bar chart and a ring chart (own SVG, computed from content.ts at build time) and the "Add
+// widgets" picker (OBSERVED layout in SS-INT-MANAGE-TAB_DASHBOARDS, own content and styling).
+// Decorative and aria-hidden like the hero demo panels; the sr-only caption carries the values.
+import { Check, GripVertical, LayoutDashboard, Plus, Search, X } from '@lucide/astro';
+import { dashboardsDemo as demo } from '../content';
+
+const { weeks, created, closed } = demo.throughput;
+const peak = 16;
+const bar = { width: 10, gap: 2, group: 32 };
+const chartWidth = weeks.length * bar.group;
+const barHeight = (value: number) => (value / peak) * 100;
+
+const total = demo.breakdown.reduce((sum, [, count]) => sum + count, 0);
+const radius = 46;
+const circumference = 2 * Math.PI * radius;
+let offset = 0;
+const ring = demo.breakdown.map(([label, count, tone]) => {
+  const length = (count / total) * circumference;
+  const segment = { label, tone, dash: Math.max(0, length - 2), offset: -offset };
+  offset += length;
+  return segment;
+});
+const totalCreated = created.reduce((sum, value) => sum + value, 0);
+const totalClosed = closed.reduce((sum, value) => sum + value, 0);
+// Auftrag 021 (DL-065): Pulse cells, synthetic activity levels 0–4.
+const pulse = demo.pulse;
+---
+
+<figure class="goal-demo manage-demo reveal" aria-labelledby="dashboards-caption">
+  <figcaption id="dashboards-caption" class="sr-only">
+    Example project dashboard: {total} issues, {demo.counters[1]?.[1]} open, {demo.counters[2]?.[1]}{' '}
+    in progress. Over the last {weeks.length} weeks {totalCreated} issues were created and{' '}
+    {totalClosed} closed.
+  </figcaption>
+  <div class="goal-demo__frame manage-demo__frame dash-demo" aria-hidden="true">
+    <div class="dash-demo__bar">
+      <ul class="dash-demo__boards">
+        {demo.boards.map((board, index) => (
+          <li class:list={{ 'is-active': index === 0 }}>
+            <LayoutDashboard size={12} />
+            {board}
+          </li>
+        ))}
+        <li>
+          <Plus size={12} />
+          New dashboard
+        </li>
+      </ul>
+      <span class="dash-demo__actions">
+        <span class="demo-button demo-button--muted">
+          <Plus size={12} />
+          Add widget
+        </span>
+        <span class="demo-button demo-button--plain">Discard</span>
+        <span class="demo-button demo-button--dark">Save dashboard</span>
+      </span>
+    </div>
+    <div class="dash-grid">
+      {demo.counters.map(([label, value]) => (
+        <div class="dash-widget dash-widget--counter">
+          <p class="dash-widget__head">
+            <GripVertical size={12} />
+            {label}
+          </p>
+          <p class="dash-widget__value">{value}</p>
+        </div>
+      ))}
+      <div class="dash-widget dash-widget--wide">
+        <p class="dash-widget__head">
+          <GripVertical size={12} />
+          Throughput <small>Last {weeks.length} weeks</small>
+        </p>
+        <div class="dash-bars">
+          <svg viewBox={`0 0 ${chartWidth} 100`} preserveAspectRatio="none" class="dash-bars__svg">
+            {[25, 50, 75].map((line) => (
+              <line class="dash-bars__grid" x1="0" x2={chartWidth} y1={line} y2={line} />
+            ))}
+            {weeks.map((_, index) => {
+              const left = index * bar.group + (bar.group - 2 * bar.width - bar.gap) / 2;
+              const a = barHeight(created[index] ?? 0);
+              const b = barHeight(closed[index] ?? 0);
+              return (
+                <g>
+                  <rect
+                    class="dash-bars__created"
+                    x={left}
+                    y={100 - a}
+                    width={bar.width}
+                    height={a}
+                    rx="1.5"
+                  />
+                  <rect
+                    class="dash-bars__closed"
+                    x={left + bar.width + bar.gap}
+                    y={100 - b}
+                    width={bar.width}
+                    height={b}
+                    rx="1.5"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+          <ol class="dash-bars__weeks" style={`--weeks: ${weeks.length}`}>
+            {weeks.map((week) => (
+              <li>{week}</li>
+            ))}
+          </ol>
+          <p class="dash-legend">
+            <span data-tone="indigo">Created</span>
+            <span data-tone="jade">Closed</span>
+          </p>
+        </div>
+      </div>
+      <div class="dash-widget dash-widget--ring">
+        <p class="dash-widget__head">
+          <GripVertical size={12} />
+          Breakdown <small>By state</small>
+        </p>
+        <div class="dash-ring">
+          <svg viewBox="0 0 120 120" class="dash-ring__svg">
+            {ring.map((segment) => (
+              <circle
+                cx="60"
+                cy="60"
+                r={radius}
+                data-tone={segment.tone}
+                stroke-dasharray={`${segment.dash.toFixed(2)} ${circumference.toFixed(2)}`}
+                stroke-dashoffset={segment.offset.toFixed(2)}
+              />
+            ))}
+          </svg>
+          <ul class="dash-legend dash-legend--list">
+            {demo.breakdown.map(([label, count, tone]) => (
+              <li data-tone={tone}>
+                {label} <small>{count}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="dash-widget dash-widget--pulse">
+        <p class="dash-widget__head">
+          <GripVertical size={12} />
+          Pulse <small>Whole project · By day</small>
+        </p>
+        <ol class="dash-pulse" style={`--days: ${pulse.length}`}>
+          {pulse.map((level) => (
+            <li data-level={level} />
+          ))}
+        </ol>
+      </div>
+    </div>
+    <div class="dash-picker">
+      <p class="dash-picker__title">
+        {demo.picker.title}
+        <X size={14} />
+      </p>
+      <p class="dash-picker__hint">{demo.picker.hint}</p>
+      <span class="dash-picker__search">
+        <Search size={13} />
+        Search widgets
+      </span>
+      <ul class="dash-picker__filters">
+        {demo.picker.filters.map((filter, index) => (
+          <li class:list={{ 'is-active': index === 0 }}>{filter}</li>
+        ))}
+      </ul>
+      <ul class="dash-picker__list">
+        {demo.picker.widgets.map(([name, text, added]) => (
+          <li>
+            <span class="dash-picker__thumb" />
+            <span>
+              <strong>{name}</strong>
+              {text}
+            </span>
+            {added && (
+              <em>
+                <Check size={12} />
+                Added
+              </em>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</figure>

@@ -1,0 +1,31 @@
+---
+import Avatar from './Avatar.astro';
+import { people } from '../demo-data';
+interface Props {
+  issue: {
+    key: string;
+    title: string;
+    priority: string;
+    label: string;
+    person: keyof typeof people;
+    due: string;
+  };
+}
+const { issue } = Astro.props;
+const person = people[issue.person];
+---
+
+<article class="issue-card">
+  <div class="issue-card__meta">
+    <span>{issue.key}</span>
+    <span class="demo-priority">{issue.priority}</span>
+  </div>
+  <h4>{issue.title}</h4>
+  <div class="issue-card__footer">
+    <span class="demo-label" data-label={issue.label}>
+      {issue.label}
+    </span>
+    <span>{issue.due}</span>
+    <Avatar initials={person.initials} label={person.name} />
+  </div>
+</article>

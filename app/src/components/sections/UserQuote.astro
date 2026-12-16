@@ -1,0 +1,27 @@
+---
+// S07 · C-QUOTE-01 – centred user quote, 44/600, initials avatar and handle.
+import Avatar from './Avatar.astro';
+import { userQuote } from './content';
+---
+
+<section
+  class="section section--quote"
+  aria-labelledby="user-quote-title"
+  data-section="user-quote"
+>
+  <div class="section-container">
+    <h2 id="user-quote-title" class="sr-only">
+      What a user says
+    </h2>
+    <figure class="pull-quote reveal">
+      <blockquote>
+        <p>“{userQuote.text}”</p>
+      </blockquote>
+      <figcaption class="quote-author">
+        <Avatar initials={userQuote.initials} size={22} />
+        <span class="quote-author__name">{userQuote.name}</span>
+        <span class="quote-author__meta">{userQuote.handle}</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>

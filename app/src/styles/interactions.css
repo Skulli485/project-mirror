@@ -1,0 +1,1257 @@
+/* Auftrag 015 – S4 homepage interactions: marquee pause (ADR-013), testimonial carousel,
+   popovers, Manage tabs and demos, consent notice. Tokens only for colours and durations.
+   Reduced motion: no transitions or entry animations, no autoplay (controllers). */
+
+/* ---------- Marquee pause control (ADR-013, WCAG 2.2.2) ---------- */
+.marquee-shell {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.marquee-shell .marquee {
+  flex: 1;
+}
+.marquee-shell[data-paused] .marquee__track,
+.marquee-shell[data-offscreen] .marquee__track {
+  animation-play-state: paused;
+}
+.marquee-toggle {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  transition:
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+/* 24 px visual size, 44 px hit area (WCAG 2.5.8 target size) without moving the layout. */
+.marquee-toggle {
+  position: relative;
+}
+.marquee-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.marquee-toggle:hover {
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+}
+.marquee-shell[data-paused] .marquee-toggle {
+  color: var(--color-text-primary);
+}
+.marquee-shell:not([data-paused]) [data-marquee-play-icon],
+.marquee-shell[data-paused] [data-marquee-pause-icon] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-toggle {
+    display: none;
+  }
+}
+
+/* ---------- Testimonial carousel (C-TEAM-03, REQ-SEC-04) ---------- */
+.carousel-controls {
+  display: flex;
+  gap: 8px;
+  visibility: hidden;
+}
+[data-carousel-ready] .carousel-controls {
+  visibility: visible;
+}
+.carousel-button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    opacity var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.carousel-button:hover:not([aria-disabled='true']) {
+  background: var(--color-bg-muted);
+}
+.carousel-button:active:not([aria-disabled='true']) {
+  background: var(--color-bg-subtle);
+}
+.carousel-button[aria-disabled='true'] {
+  color: var(--color-text-quaternary);
+  cursor: default;
+}
+.testimonial-track {
+  scroll-behavior: smooth;
+}
+.testimonial-track:focus-visible {
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-track {
+    scroll-behavior: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .carousel-controls {
+    margin-left: 32px;
+  }
+}
+
+/* ---------- Popover (C-AGT-03, C-MNG-02 health) ---------- */
+.popover {
+  position: relative;
+  display: inline-block;
+}
+/* Auftrag 016 (S5): a running reveal animation (opacity + transform) makes each .reveal container
+   its own stacking context, so an open popover was painted below the next revealed sibling
+   (e.g. the agents banner covered the "5 more" list). Lift the container that holds the open
+   popover above its siblings. Under reduced motion no stacking context exists; harmless there. */
+.reveal:has(.popover[data-open]) {
+  position: relative;
+  z-index: 3;
+}
+.popover__trigger {
+  cursor: pointer;
+}
+.more-popover .popover__trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-primary);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.more-popover .popover__trigger:hover,
+.more-popover[data-open] .popover__trigger {
+  text-decoration-color: currentColor;
+}
+.popover__panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 8px;
+  translate: var(--popover-shift, 0px) 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  white-space: normal;
+}
+[data-placement='top'] > .popover__panel {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.popover__panel[hidden] {
+  display: none;
+}
+.popover__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.popover__list li {
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  line-height: 18px;
+}
+.popover__title {
+  margin: 0 0 4px;
+  color: var(--color-accent-gold-text);
+  font-weight: 600;
+}
+.popover__text {
+  margin: 0 0 10px;
+}
+.popover__rules {
+  margin: 0;
+  padding-top: 8px;
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--color-border-hairline);
+  font-size: 12px;
+  line-height: 18px;
+}
+.popover__rules div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+}
+.popover__rules dt {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+.popover__rules dd {
+  margin: 0;
+}
+.health-popover {
+  margin-left: auto;
+}
+.health-popover .popover__panel {
+  width: 280px;
+  padding: 12px 14px;
+}
+button.goal-demo__health {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  background: var(--color-bg-surface);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+button.goal-demo__health:hover,
+.health-popover[data-open] button.goal-demo__health {
+  background: var(--color-bg-muted);
+}
+.goal-demo__frame:has(.health-popover) {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .popover__panel {
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-easing-out-soft),
+      transform var(--motion-duration-fast) var(--motion-easing-out-soft);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* ---------- Manage tabs (C-MNG-01, REQ-SEC-09) ---------- */
+.manage-tabbar {
+  margin: 0 auto 56px;
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  /* DL-103 (022): below ~340 px the pause control wraps under the tabs instead of being clipped. */
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.manage-tab {
+  position: relative;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: inherit;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--motion-duration-control) var(--motion-easing-standard),
+    background-color var(--motion-duration-control) var(--motion-easing-standard);
+}
+.manage-tab:hover {
+  color: var(--color-text-primary);
+}
+.manage-tab[aria-selected='true'] {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-ring-hairline-inset);
+}
+.manage-tab:focus-visible {
+  outline-offset: -2px;
+}
+/* Autoplay progress (MEASURED tab-progress 6.5 s): a hairline at the bottom of the active pill. */
+.manage-tab__progress {
+  position: absolute;
+  inset: auto 12px 2px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-primary);
+  opacity: 0.35;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+[data-autoplay='disabled'] .manage-tab__progress,
+[data-autoplay='stopped-by-user'] .manage-tab__progress {
+  display: none;
+}
+.manage-autoplay {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.manage-autoplay::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.manage-autoplay:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-muted);
+}
+.manage-autoplay[hidden],
+[data-manage]:not([data-autoplay='paused-by-user'], [data-autoplay='stopped-by-user'])
+  [data-manage-play-icon],
+:is([data-autoplay='paused-by-user'], [data-autoplay='stopped-by-user']) [data-manage-pause-icon] {
+  display: none;
+}
+.manage-panels {
+  display: grid;
+}
+.manage-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.manage-panel:not([data-active]) {
+  visibility: hidden;
+}
+.manage-panel:focus-visible {
+  outline-offset: 4px;
+}
+.manage-panel.is-entering {
+  animation: hero-panel-in var(--motion-duration-fade) var(--motion-easing-out-soft) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .manage-panel.is-entering {
+    animation: none;
+  }
+}
+
+/* ---------- Manage demos (shared) ---------- */
+.manage-demo__frame {
+  position: relative;
+  overflow: hidden;
+}
+.demo-button {
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.demo-button--muted {
+  border-color: transparent;
+  background: var(--color-bg-muted);
+}
+.demo-button--plain {
+  border-color: transparent;
+  background: none;
+}
+.demo-button--dark {
+  border-color: transparent;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+}
+.manage-demo :is(.cycles-menu, .cycles-dialog, .dash-picker, .roles-editor) {
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+}
+[data-tone='slate'] {
+  --state-color: var(--color-text-tertiary);
+}
+[data-tone='ink'] {
+  --state-color: var(--color-text-secondary);
+}
+
+/* ---------- Cycles demo ---------- */
+.cycles-demo__header {
+  gap: 6px 12px;
+}
+.cycles-demo__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cycles-demo__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-signal-amber);
+}
+.cycles-demo__goal {
+  color: var(--color-text-primary);
+}
+.cycles-demo__progress {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cycles-demo__progress em {
+  color: var(--color-accent-gold-text);
+  font-style: normal;
+}
+.cycles-demo__bar {
+  width: 64px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--color-text-primary) var(--share),
+    var(--color-border-hairline) var(--share)
+  );
+}
+.cycles-demo__menu-button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+}
+.cycles-board {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cycles-board__col:nth-child(n + 3) {
+  display: none;
+}
+.cycles-board__head {
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+.cycles-board__head small {
+  color: var(--color-text-tertiary);
+}
+.cycles-board__status {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--state-color);
+  border-radius: 50%;
+}
+.cycles-board__add {
+  margin-left: auto;
+  color: var(--color-text-tertiary);
+}
+.cycles-card {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+.cycles-card__id {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+}
+.cycles-card__title {
+  color: var(--color-text-primary);
+}
+.cycles-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cycles-card__meta {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+/* Auftrag 021 (DL-065/067): phones keep two cards per column; from 768 px the third card fades out
+   with the board (reference SS-INT-MANAGE-TAB_CYCLES). Without mask support it is simply shown. */
+.cycles-card:nth-of-type(n + 3) {
+  display: none;
+}
+.cycles-card__chips span {
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+}
+.cycles-menu,
+.cycles-dialog,
+.dash-picker,
+.roles-editor {
+  display: none;
+}
+.cycles-menu {
+  padding: 4px;
+}
+.cycles-menu__item {
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+}
+.cycles-menu__item.is-highlighted {
+  background: var(--color-bg-muted);
+}
+.cycles-dialog {
+  padding: 16px;
+}
+.cycles-dialog__title,
+.dash-picker__title,
+.roles-editor__title {
+  margin: 0 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cycles-dialog__text {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.cycles-dialog__actions {
+  margin: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Dashboards demo ---------- */
+.dash-demo__bar {
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+.dash-demo__boards {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+}
+.dash-demo__boards li {
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+}
+.dash-demo__boards li.is-active {
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+}
+.dash-demo__boards li:nth-child(n + 3),
+.dash-demo__actions {
+  display: none;
+}
+.dash-grid {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.dash-widget {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-border-hairline);
+  border-radius: var(--radius-md);
+}
+.dash-widget--wide,
+.dash-widget--ring,
+.dash-widget--pulse {
+  grid-column: 1 / -1;
+}
+/* Auftrag 021 (DL-065): Pulse, cut off and fading like the reference; decorative (aria-hidden). */
+.dash-widget--pulse {
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+.dash-pulse {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--days, 28), minmax(0, 1fr));
+  gap: 3px;
+  list-style: none;
+}
+.dash-pulse li {
+  height: 28px;
+  border-radius: 2px;
+  background: var(--color-accent-jade);
+  opacity: 0.12;
+}
+.dash-pulse [data-level='1'] {
+  opacity: 0.3;
+}
+.dash-pulse [data-level='2'] {
+  opacity: 0.5;
+}
+.dash-pulse [data-level='3'] {
+  opacity: 0.75;
+}
+.dash-pulse [data-level='4'] {
+  opacity: 1;
+}
+/* Twelve week labels do not fit narrow charts; every other label is kept below 1024 px. Opacity, not
+   visibility: a `visible` child would show through the hidden inactive panel. */
+.dash-bars__weeks li:nth-child(even) {
+  opacity: 0;
+}
+.dash-widget__head {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+.dash-widget__head svg {
+  color: var(--color-text-tertiary);
+}
+.dash-widget__head small {
+  color: var(--color-text-tertiary);
+  font-weight: 400;
+}
+.dash-widget__value {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+.dash-bars__svg {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+.dash-bars__grid {
+  stroke: var(--color-border-hairline);
+  vector-effect: non-scaling-stroke;
+}
+.dash-bars__created {
+  fill: var(--color-accent-indigo);
+}
+.dash-bars__closed {
+  fill: var(--color-accent-jade);
+}
+.dash-bars__weeks {
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks, 8), minmax(0, 1fr));
+  list-style: none;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-mono);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.dash-bars__weeks li:nth-child(even) {
+  opacity: 0;
+}
+.dash-legend {
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+.dash-legend [data-tone]::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--state-color);
+}
+.dash-legend--list {
+  display: grid;
+  gap: 4px;
+}
+.dash-legend--list small {
+  margin-left: 4px;
+  color: var(--color-text-secondary);
+}
+.dash-ring {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.dash-ring__svg {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+.dash-ring__svg circle {
+  fill: none;
+  stroke: var(--state-color);
+  stroke-width: 14;
+}
+.dash-picker {
+  padding: 14px;
+}
+.dash-picker__hint {
+  margin: 0 0 10px;
+}
+.dash-picker__search {
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  color: var(--color-text-tertiary);
+}
+.dash-picker__filters {
+  margin: 10px 0;
+  padding: 0 0 10px;
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+.dash-picker__filters li {
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+.dash-picker__filters li.is-active {
+  background: var(--color-bg-muted);
+  color: var(--color-text-primary);
+}
+.dash-picker__list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+.dash-picker__list li {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+.dash-picker__list strong {
+  display: block;
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+.dash-picker__list em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+}
+.dash-picker__thumb {
+  height: 40px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-sm);
+  background:
+    linear-gradient(var(--color-accent-indigo), var(--color-accent-indigo)) 10px 60% / 6px 40%
+      no-repeat,
+    linear-gradient(var(--color-accent-jade), var(--color-accent-jade)) 20px 40% / 6px 60% no-repeat,
+    linear-gradient(var(--color-accent-indigo), var(--color-accent-indigo)) 34px 50% / 6px 50%
+      no-repeat,
+    linear-gradient(var(--color-accent-jade), var(--color-accent-jade)) 44px 30% / 6px 70% no-repeat,
+    var(--color-bg-subtle);
+}
+
+/* ---------- Roles demo ---------- */
+.roles-demo {
+  display: grid;
+}
+.roles-demo__nav {
+  display: none;
+}
+.roles-demo__main {
+  min-width: 0;
+  padding: 14px 16px;
+}
+.roles-demo__crumbs {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.roles-demo__crumbs span:last-child {
+  color: var(--color-text-primary);
+}
+.roles-demo__title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+.roles-demo__hint {
+  margin: 2px 0 10px;
+}
+.roles-demo__filters {
+  padding: 0;
+}
+.roles-table__head,
+.roles-table__row {
+  margin: 0;
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+.roles-table__head {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+.roles-table__tz {
+  display: none;
+}
+.roles-table__who {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.roles-table__who strong,
+.roles-table__who small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roles-table__who strong {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+.roles-table__who small {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+.roles-table__bot {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-bg-muted);
+}
+.roles-table__row.is-agent strong {
+  color: var(--color-text-secondary);
+}
+.roles-table__select {
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+}
+.roles-table__select.is-focused {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg-muted);
+}
+.roles-editor {
+  padding: 14px;
+}
+.roles-editor__label {
+  margin: 0 0 4px;
+  color: var(--color-text-primary);
+}
+.roles-editor__field {
+  padding: 6px 10px;
+  display: block;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+}
+.roles-matrix {
+  margin: 12px 0 14px;
+}
+.roles-matrix__row {
+  margin: 0;
+  padding: 6px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, 44px);
+  align-items: center;
+  justify-items: center;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+.roles-matrix__row > span:first-child {
+  justify-self: start;
+  color: var(--color-text-primary);
+}
+.roles-matrix__row--head {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
+.roles-matrix__row--head > span:first-child {
+  color: var(--color-text-tertiary);
+}
+.roles-matrix__box {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+}
+.roles-matrix__box.is-on {
+  border-color: transparent;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+}
+.roles-matrix__off {
+  visibility: hidden;
+}
+
+/* ---------- Manage demos: tablet and desktop ---------- */
+@media (min-width: 768px) {
+  .cycles-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cycles-board__col:nth-child(n + 3) {
+    display: block;
+  }
+  .cycles-card:nth-of-type(3) {
+    display: grid;
+  }
+  .cycles-board {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 120px), transparent);
+  }
+  .roles-table__head,
+  .roles-table__row {
+    grid-template-columns: minmax(0, 1.6fr) 140px minmax(0, 1fr);
+  }
+  .roles-table__tz {
+    display: block;
+  }
+  .dash-demo__boards li:nth-child(n + 3) {
+    display: inline-flex;
+  }
+  .dash-widget--wide {
+    grid-column: span 2;
+  }
+  .dash-widget--ring {
+    grid-column: span 1;
+  }
+  .dash-ring {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dash-bars__weeks li:nth-child(even) {
+    opacity: 1;
+  }
+}
+@media (min-width: 1024px) {
+  .manage-demo__frame {
+    min-height: 600px;
+  }
+  .dash-bars__weeks li:nth-child(even) {
+    opacity: 1;
+  }
+  .dash-demo__actions {
+    display: flex;
+    gap: 8px;
+  }
+  .dash-ring {
+    flex-direction: row;
+    align-items: center;
+  }
+  .roles-demo {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .roles-demo__nav {
+    padding: 14px 10px;
+    display: block;
+    border-right: 1px solid var(--color-border-hairline);
+    background: var(--color-bg-subtle);
+  }
+  .roles-demo__nav ul {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .roles-demo__nav li {
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--radius-sm);
+  }
+  .roles-demo__nav li.is-active {
+    background: var(--color-bg-muted);
+    color: var(--color-text-primary);
+  }
+  .roles-demo__project {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+  .roles-demo__logo {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+    font-size: 11px;
+  }
+  /* Overlays as in the reference: menu + dialog, widget picker, role editor at the right edge. */
+  .cycles-menu,
+  .cycles-dialog,
+  .dash-picker,
+  .roles-editor {
+    position: absolute;
+    z-index: 2;
+    display: block;
+  }
+  .cycles-menu {
+    top: 44px;
+    right: 16px;
+    width: 236px;
+  }
+  .cycles-dialog {
+    top: 214px;
+    right: 48px;
+    width: 340px;
+  }
+  .dash-picker {
+    top: 72px;
+    right: 16px;
+    width: 340px;
+  }
+  .roles-editor {
+    top: 56px;
+    right: 16px;
+    width: 340px;
+  }
+  .roles-demo__main {
+    padding-right: 372px;
+  }
+  .roles-table__head,
+  .roles-table__row {
+    grid-template-columns: minmax(0, 1.6fr) 140px;
+  }
+  .roles-table__tz {
+    display: none;
+  }
+  .dash-grid {
+    padding-right: 372px;
+  }
+}
+@media (min-width: 1280px) {
+  .roles-table__head,
+  .roles-table__row {
+    grid-template-columns: minmax(0, 1.6fr) 140px minmax(0, 1fr);
+  }
+  .roles-table__tz {
+    display: block;
+  }
+}
+
+/* ---------- Consent notice (C-GLB-03, REQ-GLB-04) ---------- */
+.consent {
+  position: fixed;
+  z-index: 50;
+  inset: auto 12px 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+.consent[hidden] {
+  display: none;
+}
+.consent__title {
+  margin: 0 0 2px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.consent__text {
+  margin: 0;
+}
+.consent__current {
+  color: var(--color-text-primary);
+}
+.consent__current[hidden] {
+  display: none;
+}
+.consent__actions {
+  display: flex;
+  gap: 8px;
+}
+.consent__button {
+  min-height: 36px;
+  flex: 1;
+  padding: 0 16px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.consent__button:hover {
+  background: var(--color-bg-muted);
+}
+.consent__button--primary {
+  border-color: transparent;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-on-inverse);
+}
+.consent__button--primary:hover {
+  background: var(--color-bg-inverse);
+  opacity: 0.88;
+}
+@media (min-width: 640px) {
+  .consent {
+    inset: auto 16px 16px auto;
+    width: 448px;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .consent__button {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .consent {
+    transition:
+      opacity var(--motion-duration-fade) var(--motion-easing-out-soft),
+      transform var(--motion-duration-fade) var(--motion-easing-out-soft);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+/* ---------- Footer "Cookie settings" button ---------- */
+.footer-legal__button {
+  min-height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: inherit;
+  cursor: pointer;
+  transition: color var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.footer-legal__button:hover,
+.footer-legal__button[aria-expanded='true'] {
+  color: var(--color-text-primary);
+}
+
+/* ---------- S5 hover and focus motion (Auftrag 016, REQ-HOV-01) ----------
+   Measured transition tokens (MOTION_SPECIFICATIONS §4.4) applied to controls that changed state
+   without any transition. outline-color is deliberately NOT transitioned (the reference lists it
+   in motion.hover.color): the keyboard focus ring appears at once and is never faded in.
+   - motion.hover.color   150 ms standard  – links, buttons, menu items
+   - motion.control       200 ms standard  – mode radios
+   - motion.hover.surface 150 ms out-soft  – secondary CTA (transform, background, border, shadow)
+   - motion.hover.row     150 ms out-soft  – deploy-row arrow nudge (2 px)
+   Hover lift of the secondary CTA: transform is in the measured transition list, the 1 px value
+   mirrors the primary CTA (DESIGN). */
+.demo-tabs button,
+.footer-links a,
+.footer-legal a,
+.manage-autoplay {
+  transition:
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-standard);
+}
+.mode-switch button {
+  transition:
+    color var(--motion-duration-control) var(--motion-easing-standard),
+    background-color var(--motion-duration-control) var(--motion-easing-standard),
+    box-shadow var(--motion-duration-control) var(--motion-easing-standard);
+}
+.button--inverse {
+  transition:
+    transform var(--motion-duration-fast) var(--motion-easing-out-soft),
+    background-color var(--motion-duration-fast) var(--motion-easing-out-soft),
+    border-color var(--motion-duration-fast) var(--motion-easing-out-soft),
+    box-shadow var(--motion-duration-fast) var(--motion-easing-out-soft);
+}
+.button--inverse:hover {
+  transform: translateY(-1px);
+}
+.text-link svg,
+.pill-link svg,
+.deploy-row__arrow {
+  transition: transform var(--motion-duration-fast) var(--motion-easing-out-soft);
+}
+/* Reduced motion: base.css shortens every transition to 0.01 ms, so hover states (including the
+   1 px lifts and 2 px nudges) switch instantly instead of moving. They are kept as state changes so
+   the measured CTA base geometry (face lift + 5 px base, AN-HOV-01) stays consistent. */

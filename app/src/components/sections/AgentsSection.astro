@@ -1,0 +1,71 @@
+---
+import NavLink from '../primitives/NavLink.astro';
+// S06b · C-AGT-01 head, C-AGT-02 inside/outside comparison as description lists,
+// C-AGT-04 notice bar. Auftrag 015 (S4): C-AGT-03 "more" popover (hover, focus+Enter/Space, click;
+// Escape and outside click close it). Popover timing in the reference is UNVERIFIED (DESIGN).
+import { ArrowRight } from '@lucide/astro';
+import Vignette from '../art/Vignette.astro';
+import SectionHead from './SectionHead.astro';
+import Popover from './Popover.astro';
+import { agentModes, moreRunners } from './content';
+---
+
+<section
+  class="section section--band section--agents"
+  aria-labelledby="agents-title"
+  data-section="agents"
+>
+  <div class="section-container">
+    <SectionHead
+      id="agents-title"
+      kicker="Run"
+      title={['Agents in the app', 'or on your machine']}
+      lead="Inside the app they use the provider key you choose. On your machine they use the command-line agent and plan you already pay for."
+    />
+    <div class="agent-compare">
+      <Vignette name="run" />
+      {agentModes.map((mode) => (
+        <article class="agent-compare__col reveal">
+          <h3>{mode.title}</h3>
+          <p>{mode.lead}</p>
+          <dl>
+            {mode.rows.map(([term, value]) => (
+              <div>
+                <dt>{term}</dt>
+                <dd>
+                  {term === 'Works with' ? (
+                    <>
+                      {value} and{' '}
+                      <Popover id="agents-more" class="more-popover" label="More runners">
+                        <Fragment slot="trigger">
+                          {moreRunners.length} more<span class="sr-only"> runners</span>
+                        </Fragment>
+                        <ul class="popover__list">
+                          {moreRunners.map((runner) => (
+                            <li>{runner}</li>
+                          ))}
+                        </ul>
+                      </Popover>
+                    </>
+                  ) : (
+                    value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))}
+    </div>
+    <p class="notice-bar reveal">
+      <span class="notice-bar__badge">Agents</span>
+      <span class="notice-bar__text">
+        <strong>No credits to buy.</strong> Models, skills, tools, schedules and runners explained.
+      </span>
+      <NavLink id="agents-guide" class="pill-link">
+        How agents work
+        <ArrowRight size={14} aria-hidden="true" />
+      </NavLink>
+    </p>
+  </div>
+</section>

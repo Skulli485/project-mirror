@@ -1,0 +1,29 @@
+---
+// S6 (Auftrag 017-B): one Mira vignette (A-IMG-01…10) as inline SVG in its measured display size.
+// Decorative: aria-hidden, no focus, no pointer input. The asset id stays in data-art for
+// traceability; the illustration controller animates it only while it is in view.
+import { vignettes, type VignetteName } from '../../illustrations/vignettes.ts';
+
+interface Props {
+  name: VignetteName;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+const vignette = vignettes[name];
+---
+
+<span
+  class:list={['mascot', `mascot--${vignette.slug}`, className]}
+  data-art={vignette.asset}
+  data-art-kind="vignette"
+  aria-hidden="true"
+>
+  <svg
+    class="art"
+    viewBox={`0 0 ${vignette.width} ${vignette.height}`}
+    width={vignette.width}
+    height={vignette.height}
+    focusable="false"
+    set:html={vignette.body}
+  />
+</span>

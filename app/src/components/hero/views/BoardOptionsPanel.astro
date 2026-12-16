@@ -1,0 +1,76 @@
+---
+// 013-F: C-HERO-11 "schwebendes Ansichts-Optionspanel" (HERO_STATE_MODEL.json → BoardView, ≥ 768 px).
+// Structure only (view switcher, layout selects, toggles, card-property chips); own wording and data.
+import { CalendarDays, ChartGantt, Check, ChevronDown, Columns3, Table2 } from '@lucide/astro';
+
+const layouts = [
+  { label: 'Board', icon: Columns3, active: true },
+  { label: 'Table', icon: Table2, active: false },
+  { label: 'Timeline', icon: ChartGantt, active: false },
+  { label: 'Calendar', icon: CalendarDays, active: false },
+];
+const selects = [
+  ['Group by', 'Status'],
+  ['Lanes', 'None'],
+  ['Sort', 'Manual'],
+];
+const toggles = [
+  ['Empty columns', true],
+  ['Linked issues', false],
+  ['Sub-issues inside card', true],
+] as const;
+const properties = [
+  ['Key', true],
+  ['Status', true],
+  ['Priority', true],
+  ['Owner', true],
+  ['Agent', false],
+  ['Labels', true],
+  ['Estimate', false],
+  ['Due date', true],
+  ['Updated', true],
+] as const;
+---
+
+<aside class="board-options">
+  <div class="board-options__layouts">
+    {layouts.map(({ label, icon: Icon, active }) => (
+      <span class:list={[{ 'is-active': active }]}>
+        <Icon size={15} />
+        {label}
+      </span>
+    ))}
+  </div>
+  <div class="board-options__group">
+    <small>Layout</small>
+    {selects.map(([label, value]) => (
+      <span class="board-options__row">
+        {label}
+        <b>
+          {value}
+          <ChevronDown size={13} />
+        </b>
+      </span>
+    ))}
+  </div>
+  <div class="board-options__group">
+    <small>Show</small>
+    {toggles.map(([label, on]) => (
+      <span class="board-options__row">
+        {label}
+        <i class:list={['board-options__switch', { 'is-on': on }]}></i>
+      </span>
+    ))}
+  </div>
+  <div class="board-options__group">
+    <small>Card properties</small>
+    <span class="board-options__chips">
+      {properties.map(([label, on]) => (
+        <em class:list={[{ 'is-on': on }]}>
+          {on && <Check size={11} />}
+          {label}
+        </em>
+      ))}
+    </span>
+  </div>
+</aside>

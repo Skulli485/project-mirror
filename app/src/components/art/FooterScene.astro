@@ -1,0 +1,32 @@
+---
+// S6 · A-CNV-12 / C-FTR-04 (Auftrag 017-B): footer scene "Release Train". Inline SVG world 1440 × 480;
+// ≥ 1024 px the full composition (centred, cropped on wider screens), below a 240 px high crop
+// aligned right (train and DONE station). Decorative (aria-hidden). Motion runs only in view and
+// can be paused (WCAG 2.2.2); without JS or under reduced motion the train rests at DONE.
+import { Pause, Play } from '@lucide/astro';
+import { releaseTrain } from '../../illustrations/scenes.ts';
+
+const scene = releaseTrain();
+---
+
+<div class="footer-scene" data-art="A-CNV-12" data-art-kind="scene" data-art-pausable>
+  <svg
+    class="art scene"
+    viewBox={`0 0 ${scene.width} ${scene.height}`}
+    preserveAspectRatio="xMidYMax meet"
+    aria-hidden="true"
+    focusable="false"
+    set:html={scene.body}
+  />
+  <button
+    type="button"
+    class="marquee-toggle art-toggle"
+    data-art-toggle
+    data-subject="train animation"
+    aria-label="Pause train animation"
+    title="Pause train animation"
+  >
+    <Pause size={12} aria-hidden="true" data-art-pause-icon />
+    <Play size={12} aria-hidden="true" data-art-play-icon />
+  </button>
+</div>

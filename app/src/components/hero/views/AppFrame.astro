@@ -1,0 +1,42 @@
+---
+import { Bot, CircleDot, LayoutDashboard, Settings, Sparkles } from '@lucide/astro';
+interface Props {
+  title: string;
+  eyebrow: string;
+}
+const { title, eyebrow } = Astro.props;
+---
+
+<div class="app-frame">
+  <aside class="app-frame__sidebar" aria-hidden="true">
+    <div class="app-frame__brand">
+      <span class="app-frame__mark">L</span>
+      <strong>Lighthouse</strong>
+    </div>
+    <span>
+      <LayoutDashboard size={14} /> Overview
+    </span>
+    <span>
+      <CircleDot size={14} /> Issues
+    </span>
+    <span>
+      <Bot size={14} /> Agents
+    </span>
+    <span>
+      <Sparkles size={14} /> Automations
+    </span>
+    <span class="app-frame__settings">
+      <Settings size={14} /> Settings
+    </span>
+  </aside>
+  <div class="app-frame__main">
+    <header>
+      <div>
+        <span class="demo-eyebrow">{eyebrow}</span>
+        <h3>{title}</h3>
+      </div>
+      <span class="demo-presence">Local demo</span>
+    </header>
+    <slot />
+  </div>
+</div>

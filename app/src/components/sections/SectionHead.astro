@@ -1,0 +1,33 @@
+---
+// C-GLB-07 – two-column section head: kicker + H2 left (max ≈ 11.5em), lead or slot right.
+// Grid 644 / 460 px from 1024 px, single column below (LAYOUT_SPECIFICATIONS §3).
+// Auftrag 015: `level` 3 renders the same visual head inside a tab panel under a section H2.
+import Eyebrow from './Eyebrow.astro';
+
+interface Props {
+  id: string;
+  kicker: string;
+  title: readonly string[];
+  lead?: string;
+  level?: 2 | 3;
+  class?: string;
+}
+const { id, kicker, title, lead, level = 2, class: className } = Astro.props;
+const Heading = level === 3 ? 'h3' : 'h2';
+const hasAside = Astro.slots.has('default');
+---
+
+<div class:list={['section-head', 'reveal', className]}>
+  <div class="section-head__main">
+    <Eyebrow text={kicker} />
+    <Heading id={id} class="section-title">
+      {title.map((line, index) => (index === 0 ? line : [<br />, line]))}
+    </Heading>
+  </div>
+  {(lead || hasAside) && (
+    <div class="section-head__aside">
+      {lead && <p class="section-lead">{lead}</p>}
+      <slot />
+    </div>
+  )}
+</div>

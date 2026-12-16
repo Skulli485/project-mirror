@@ -1,0 +1,182 @@
+---
+// S09 · C-MNG-02 goal demo with an SVG burnup chart (synthetic data), moved unchanged from S3's
+// ManageSection into the Goals tab panel. Auftrag 015 (S4): the health chip opens the "Health"
+// popover that explains how At risk is derived (OBSERVED in the reference, own wording).
+import { Ellipsis, Flag, Info } from '@lucide/astro';
+import Avatar from '../Avatar.astro';
+import Vignette from '../../art/Vignette.astro';
+import Popover from '../Popover.astro';
+import { goalDemo, goalHealth } from '../content';
+
+// Burnup geometry: x = days since Sep 1, y = story points. Lines live in a 100 × 100 SVG that is
+// stretched to the plot box (non-scaling strokes); labels are HTML positioned in percent, so text
+// keeps its size at every viewport.
+const domain = { days: 105, max: 24 };
+const x = (day: number) => (day / domain.days) * 100;
+const y = (value: number) => (1 - value / domain.max) * 100;
+const path = (points: [number, number][]) =>
+  points.map(([d, v], i) => `${i ? 'L' : 'M'}${x(d).toFixed(2)} ${y(v).toFixed(2)}`).join(' ');
+const scope = path([
+  [0, 12],
+  [20, 15],
+  [40, 18],
+  [61, 21],
+  [70, 22],
+  [105, 22],
+]);
+const done = path([
+  [0, 0],
+  [20, 1],
+  [40, 3],
+  [55, 6],
+  [68, 10],
+  [80, 14],
+]);
+const projection = path([
+  [80, 14],
+  [100, 22],
+]);
+const markers = [
+  [80, 'Today'],
+  [94, 'Target'],
+] as const;
+const xTicks = [
+  [0, 'Sep 1'],
+  [30, 'Oct 1'],
+  [61, 'Nov 1'],
+  [91, 'Dec 1'],
+] as const;
+const yTicks = [0, 8, 16, 24];
+const totalByState = goalDemo.byState.reduce((sum, [, count]) => sum + count, 0);
+---
+
+<figure class="goal-demo reveal" aria-labelledby="goal-caption">
+  <figcaption id="goal-caption" class="sr-only">
+    Example goal “{goalDemo.title}”: 14 of 22 issues done, expected to finish 6 days after the
+    target date.
+  </figcaption>
+  <Vignette name="manage" />
+  <div class="goal-demo__frame">
+    <div class="goal-demo__header">
+      <strong>{goalDemo.title}</strong>
+      <ul class="goal-demo__chips" aria-label="Goal properties">
+        {goalDemo.chips.map((chip) => (
+          <li>{chip}</li>
+        ))}
+      </ul>
+      <Popover
+        id="goal-health"
+        class="health-popover"
+        triggerClass="goal-demo__health"
+        label="How goal health is calculated"
+      >
+        <Fragment slot="trigger">
+          <Flag size={12} aria-hidden="true" />
+          {goalHealth.state} · 14/22<span class="sr-only">, show how health is calculated</span>
+        </Fragment>
+        <p class="popover__title">{goalHealth.state}</p>
+        <p class="popover__text">
+          {goalHealth.doneShare} % of the issues are done after {goalHealth.timeShare} % of the
+          time. That is {goalHealth.timeShare - goalHealth.doneShare} points behind.
+        </p>
+        <dl class="popover__rules">
+          {goalHealth.rules.map(([state, rule]) => (
+            <div>
+              <dt>{state}</dt>
+              <dd>{rule}</dd>
+            </div>
+          ))}
+        </dl>
+      </Popover>
+      <Ellipsis size={16} aria-hidden="true" class="goal-demo__more" />
+    </div>
+    <ul class="goal-demo__subtabs" aria-hidden="true">
+      <li>Overview</li>
+      <li class="is-active">Progress</li>
+      <li>Issues</li>
+    </ul>
+    <div class="goal-demo__body">
+      <div class="goal-demo__main">
+        <dl class="goal-demo__stats">
+          {goalDemo.stats.map((stat) => (
+            <div>
+              <dt>{stat.label}</dt>
+              <dd>
+                <strong>{stat.value}</strong> <small>{stat.unit}</small>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="burnup">
+          <span class="burnup__label">Burnup</span>
+          <div class="burnup__plot">
+            {yTicks.map((tick) => (
+              <span class="burnup__y" style={`--pos: ${y(tick)}%`} aria-hidden="true">
+                {tick}
+              </span>
+            ))}
+            {xTicks.map(([day, label]) => (
+              <span class="burnup__x" style={`--pos: ${x(day)}%`} aria-hidden="true">
+                {label}
+              </span>
+            ))}
+            {markers.map(([day, label]) => (
+              <span class="burnup__marker" style={`--pos: ${x(day)}%`} aria-hidden="true">
+                <span>{label}</span>
+              </span>
+            ))}
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              role="img"
+              aria-labelledby="burnup-title"
+              class="burnup__svg"
+            >
+              <title id="burnup-title">Burnup chart: scope grows to 22 points, 14 done by today, projected finish after the target date.</title>
+              {yTicks.map((tick) => (
+                <line class="burnup__grid" x1="0" x2="100" y1={y(tick)} y2={y(tick)} />
+              ))}
+              <path class="burnup__scope" d={scope} />
+              <path class="burnup__done" d={done} />
+              <path class="burnup__projection" d={projection} />
+            </svg>
+            <span
+              class="burnup__dot"
+              style={`--x: ${x(100)}%; --y: ${y(22)}%`}
+              aria-hidden="true"
+            ></span>
+          </div>
+        </div>
+        <div class="state-bar">
+          <span class="burnup__label">By state</span>
+          <span class="state-bar__track" aria-hidden="true">
+            {goalDemo.byState.map(([, count, tone]) => (
+              <span data-tone={tone} style={`--share: ${(count / totalByState) * 100}%`} />
+            ))}
+          </span>
+          <ul class="state-bar__legend">
+            {goalDemo.byState.map(([label, count, tone]) => (
+              <li data-tone={tone}>
+                {label} {count}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <aside class="goal-demo__side" aria-label="Done issues per person">
+        <span class="burnup__label">
+          People <Info size={12} aria-hidden="true" />
+        </span>
+        <ul>
+          {goalDemo.people.map(([initials, name, count]) => (
+            <li>
+              <Avatar initials={initials} size={20} />
+              <span>{name}</span>
+              <small>{count}</small>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</figure>

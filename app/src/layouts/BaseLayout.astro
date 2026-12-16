@@ -1,0 +1,97 @@
+---
+import ConsentBanner from '../components/chrome/ConsentBanner.astro';
+import Header from '../components/chrome/Header.astro';
+import MiraSprite from '../components/art/MiraSprite.astro';
+import SocialBot from '../components/art/SocialBot.astro';
+import { absoluteUrl } from '../data/site.ts';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/sections.css';
+import '../styles/interactions.css';
+import '../styles/illustrations.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = 'Project Mirror',
+  description = 'An independent reconstruction built from measured behavior and original design.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="light" data-theme-ready="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    {/* A-IMG-16 social card (S6, scripts/build-social-card.mjs). Absolute once MIRROR_SITE_URL is
+         set at build time (021, DL-081); until then relative, crawlers need an absolute URL. */}
+    <meta property="og:type" content="website" />
+    {Astro.site && <link rel="canonical" href={absoluteUrl(Astro.url.pathname, Astro.site)} />}
+    {Astro.site && <meta property="og:url" content={absoluteUrl(Astro.url.pathname, Astro.site)} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absoluteUrl('/social-card.png', Astro.site)} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="Project Mirror – Mira, the project's robot mascot, waves next to the claim."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {/* Auftrag 021: the mono face sets the announcement tab, breadcrumbs and eyebrows in the first
+         viewport; loading it late re-wrapped the breadcrumb on phones (CLS 0.019–0.021, lab). */}
+    <link
+      rel="preload"
+      href="/fonts/jetbrains-mono-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const preference =
+          stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+        const dark =
+          preference === 'dark' ||
+          (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.remove('light', 'dark');
+        document.documentElement.classList.add(dark ? 'dark' : 'light');
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.themePreference = preference;
+        document.documentElement.dataset.themeReady = 'true';
+      })();
+    </script>
+    <title>{title}</title>
+  </head>
+  <body>
+    <MiraSprite />
+    <nav class="skip-nav" aria-label="Skip links">
+      <a class="skip-link" href="#main-content">
+        Skip to content
+      </a>
+    </nav>
+    <Header />
+    <slot />
+    <SocialBot />
+    <ConsentBanner />
+    <script>
+      import '../scripts/controllers/theme-controller';
+      import '../scripts/controllers/nav-controller';
+      import '../scripts/controllers/hero-controller';
+      import '../scripts/controllers/sections-controller';
+      import '../scripts/controllers/illustration-controller';
+    </script>
+  </body>
+</html>

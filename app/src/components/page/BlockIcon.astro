@@ -1,0 +1,61 @@
+---
+// Auftrag 019: icon ids of the page model mapped to Lucide (ISC/MIT, A-ICON-01). Decorative.
+import {
+  Bot,
+  ChartColumn,
+  Clock,
+  Cloud,
+  Code,
+  FileText,
+  Flag,
+  Funnel,
+  GitPullRequest,
+  Inbox,
+  KeyRound,
+  Layers,
+  Lock,
+  MessageSquare,
+  RefreshCw,
+  Server,
+  Shield,
+  StickyNote,
+  Target,
+  Users,
+  Wallet,
+  Zap,
+} from '@lucide/astro';
+import type { IconId } from '../../data/page-model.ts';
+
+interface Props {
+  icon: IconId;
+}
+const icons = {
+  bot: Bot,
+  chart: ChartColumn,
+  clock: Clock,
+  cloud: Cloud,
+  code: Code,
+  file: FileText,
+  filter: Funnel,
+  flag: Flag,
+  git: GitPullRequest,
+  inbox: Inbox,
+  key: KeyRound,
+  layers: Layers,
+  lock: Lock,
+  message: MessageSquare,
+  refresh: RefreshCw,
+  server: Server,
+  shield: Shield,
+  sticky: StickyNote,
+  target: Target,
+  users: Users,
+  wallet: Wallet,
+  zap: Zap,
+} as const;
+const Icon = icons[Astro.props.icon];
+---
+
+<span class="block-icon" aria-hidden="true">
+  <Icon size={18} />
+</span>

@@ -1,0 +1,14 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = 'brand__mark' } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"></rect>
+  <path
+    d="M7 23V9h5.5l3.5 5 3.5-5H25v14h-5v-6.5L16 22l-4-5.5V23z"
+    fill="var(--color-bg-page)"
+  ></path>
+</svg>

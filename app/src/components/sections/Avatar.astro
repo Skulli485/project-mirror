@@ -1,0 +1,14 @@
+---
+// Initials avatar – replaces portrait photos (no third-party people images).
+interface Props {
+  initials: string;
+  size?: number;
+  tone?: number;
+}
+const { initials, size = 24, tone } = Astro.props;
+const hue = tone ?? [...initials].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 5;
+---
+
+<span class="avatar" data-tone={hue} style={`--avatar-size: ${size}px`} aria-hidden="true">
+  {initials}
+</span>

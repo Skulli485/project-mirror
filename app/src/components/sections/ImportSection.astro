@@ -1,0 +1,171 @@
+---
+// S04 · C-IMP-01 head + C-IMP-02 import mockup (settings frame 200 / 1096 px with provider tabs,
+// stepper and a floating mapping card). Below 640 px a compact step list replaces the mockup.
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Ellipsis,
+  FileSpreadsheet,
+  Info,
+  Layers,
+  Link,
+  ListTree,
+  Plug,
+  Settings,
+  SlidersHorizontal,
+  Tag,
+  Upload,
+  Webhook,
+  Workflow,
+} from '@lucide/astro';
+import Vignette from '../art/Vignette.astro';
+import SectionHead from './SectionHead.astro';
+import { importSources, importSteps, stateMapping } from './content';
+
+const nav = [
+  { group: 'Project', items: [{ label: 'General', icon: Settings }] },
+  {
+    group: 'Workflow',
+    items: [
+      { label: 'States', icon: Layers },
+      { label: 'Issue types', icon: ListTree },
+      { label: 'Labels', icon: Tag },
+      { label: 'Custom fields', icon: SlidersHorizontal },
+    ],
+  },
+  {
+    group: 'Automation',
+    items: [
+      { label: 'Actions', icon: Workflow },
+      { label: 'Webhooks', icon: Webhook },
+      { label: 'Integrations', icon: Plug },
+      { label: 'Import / Export', icon: Upload, active: true },
+    ],
+  },
+];
+const stepIcons = [Plug, FileSpreadsheet, Check];
+---
+
+<section class="section section--import" aria-labelledby="import-title" data-section="import">
+  <div class="section-container">
+    <SectionHead
+      id="import-title"
+      kicker="Move"
+      title={['Move your projects in', 'without starting over']}
+      lead="Comments, labels and owners come along. The import works in the background, so nobody has to stop for it."
+    />
+  </div>
+
+  <figure class="import-stage reveal" aria-labelledby="import-caption">
+    <figcaption id="import-caption" class="sr-only">
+      Example import screen: three steps from connecting the old tracker to mapping its states.
+    </figcaption>
+    <Vignette name="import" />
+    <div class="import-mock" aria-hidden="true">
+      <aside class="import-mock__sidebar">
+        <span class="import-mock__back">
+          <ArrowLeft size={14} />
+          Back to project
+        </span>
+        {nav.map((group) => (
+          <div class="import-mock__group">
+            <span class="import-mock__group-label">{group.group}</span>
+            {group.items.map((item) => (
+              <span class:list={['import-mock__nav', { 'is-active': 'active' in item }]}>
+                <item.icon size={14} />
+                {item.label}
+              </span>
+            ))}
+          </div>
+        ))}
+      </aside>
+      <div class="import-mock__main">
+        <div class="import-mock__crumbs">
+          <span>Studio</span>
+          <span>›</span>
+          <span>Project settings</span>
+          <span>›</span>
+          <strong>Import / Export</strong>
+          <span class="import-mock__crumb-icons">
+            <Link size={14} />
+            <Ellipsis size={14} />
+            <Copy size={14} />
+          </span>
+        </div>
+        <div class="import-mock__content">
+          <strong class="import-mock__title">Import / Export</strong>
+          <span class="import-mock__sub">
+            Bring issues in from another tool, or export this project as JSON.
+          </span>
+          <span class="import-mock__tabs">
+            {importSources.map((source, index) => (
+              <span class:list={{ 'is-active': index === 0 }}>{source}</span>
+            ))}
+          </span>
+          <strong class="import-mock__label">Import from a spreadsheet</strong>
+          <span class="import-mock__sub">Upload a file or paste a link to a shared sheet.</span>
+          <ol class="import-mock__steps">
+            {importSteps.map((step, index) => (
+              <li class:list={{ 'is-done': step.done, 'is-current': !step.done }}>
+                <span class="import-mock__step-mark">
+                  {step.done ? <Check size={12} /> : index + 1}
+                </span>
+                <span>{step.label}</span>
+                {step.done && <small>{step.detail}</small>}
+              </li>
+            ))}
+          </ol>
+          <strong class="import-mock__label">Imports</strong>
+          <span class="import-mock__sub">
+            Each import runs in the background. Pause, resume or cancel it any time.
+          </span>
+          <span class="import-mock__progress">
+            <span class="import-mock__progress-name">Field notes</span>
+            <span class="import-mock__bar">
+              <span style="--progress: 62%"></span>
+            </span>
+            <small>214 / 346 issues</small>
+            <span class="import-mock__bar">
+              <span style="--progress: 38%"></span>
+            </span>
+            <small>1 093 / 2 880 comments</small>
+          </span>
+        </div>
+      </div>
+      <div class="import-card">
+        <span class="import-card__head">
+          <span class="import-mock__step-mark is-solid">3</span>Review and import
+        </span>
+        <span class="import-card__label">State mapping</span>
+        {stateMapping.map(([from, to]) => (
+          <span class="import-card__row">
+            <span>{from}</span>
+            <span class="import-card__select">{to}</span>
+          </span>
+        ))}
+        <span class="import-card__note">
+          <Info size={12} />
+          Comments by unknown people are imported as notes.
+        </span>
+        <span class="import-card__button">Start import</span>
+      </div>
+    </div>
+    <ol class="import-steps" aria-hidden="true">
+      {importSteps.map((step, index) => {
+        const Icon = stepIcons[index] ?? Check;
+        return (
+          <li>
+            <span class="import-steps__icon">
+              <Icon size={14} />
+            </span>
+            <span>
+              <strong>{step.label}</strong>
+              <small>{step.detail}</small>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  </figure>
+</section>

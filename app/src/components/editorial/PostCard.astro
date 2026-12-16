@@ -1,0 +1,37 @@
+---
+// Auftrag 019: blog post teaser (P-022 featured, card and compact list rows).
+import type { CollectionEntry } from 'astro:content';
+import { blogAuthors, blogCategory, readingMinutes } from '../../data/blog.ts';
+import Avatar from '../sections/Avatar.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  variant: 'featured' | 'card' | 'row';
+  level: 'h2' | 'h3';
+}
+const { post, variant, level: Heading } = Astro.props;
+const category = blogCategory(post.data.category);
+const date = post.data.date.toLocaleDateString('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<article class:list={['post-card', `post-card--${variant}`, 'reveal']}>
+  <p class="post-card__meta">
+    <span class="post-card__category">{category.label}</span>
+    <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
+  </p>
+  <Heading class="post-card__title">
+    <a href={`/blog/${post.id}`}>{post.data.title}</a>
+  </Heading>
+  {variant !== 'row' && <p class="post-card__text">{post.data.description}</p>}
+  <p class="post-card__byline">
+    <Avatar initials={post.data.author} size={22} />
+    <span>{blogAuthors[post.data.author]}</span>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes(post.body)} min read</span>
+  </p>
+</article>

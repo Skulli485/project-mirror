@@ -1,0 +1,16 @@
+---
+// T-COMPARE: four comparison pages from data/compare.ts.
+import type { GetStaticPaths } from 'astro';
+import MarketingPage from '../../components/page/MarketingPage.astro';
+import { comparePages } from '../../data/compare.ts';
+
+export const getStaticPaths = (() =>
+  comparePages.map((page) => ({
+    params: { slug: page.route.replace('/compare/', '') },
+    props: { page },
+  }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<MarketingPage page={page} />

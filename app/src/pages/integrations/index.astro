@@ -1,0 +1,136 @@
+---
+// P-021: integration directory (T-LIST) – tiles grouped by purpose, how keys work, FAQ.
+// Generic, invented services; nothing connects to a real service.
+import Blocks from '../../components/page/Blocks.astro';
+import PageHero from '../../components/page/PageHero.astro';
+import PageLayout from '../../components/page/PageLayout.astro';
+import { tryPreview } from '../../data/page-model.ts';
+import {
+  integrationGroups,
+  integrationRoute,
+  integrations,
+  toolCount,
+} from '../../data/integrations.ts';
+
+const notice =
+  'Demonstration content: the integrations are generic, invented examples. Nothing in this reconstruction connects to a real service or stores a key.';
+---
+
+<PageLayout
+  title="Agent integrations on your own server"
+  description="Tools your agents can use – web, docs, chat, mail, code and social – with keys kept on the server. Generic demonstration integrations."
+  label="Integrations"
+  class="page--t-list page--integrations"
+>
+  <PageHero
+    slot="head"
+    hero={{
+      kicker: 'Integrations',
+      title: 'Agent integrations on your own server',
+      lead: 'Add a service key once for the team, then turn its tools on for each agent. The agent calls the tool and never sees the key.',
+      actions: [tryPreview],
+      art: 'integrate',
+      notice,
+    }}
+  />
+  <section class="section page-list" aria-labelledby="integrations-title">
+    <div class="section-container">
+      <div class="page-block__head">
+        <h2 id="integrations-title" class="page-block__title">
+          {toolCount} agent tools in {integrations.length} integrations
+        </h2>
+        <p class="page-block__lead">
+          {integrations.filter((entry) => entry.plan === 'Community').length} in the community
+          edition, the rest in the team plan (demonstration plans).
+        </p>
+      </div>
+      {integrationGroups.map((group) => {
+        const members = integrations.filter((entry) => entry.group === group.id);
+        return members.length === 0 ? null : (
+          <section class="integration-group" aria-labelledby={`group-${group.id}`}>
+            <div class="integration-group__head">
+              <h3 id={`group-${group.id}`}>{group.title}</h3>
+              <p>{group.text}</p>
+            </div>
+            <ul class="integration-grid">
+              {members.map((entry) => (
+                <li class="reveal">
+                  <a class="integration-tile" href={integrationRoute(entry)}>
+                    <span class="integration-tile__mark" aria-hidden="true">
+                      {entry.mark}
+                    </span>
+                    <span class="integration-tile__body">
+                      <strong>{entry.name}</strong>
+                      <span class="integration-tile__meta">
+                        {entry.tools.length} {entry.tools.length === 1 ? 'tool' : 'tools'}
+                        {entry.plan === 'Team' && <span class="tag">Team</span>}
+                        {entry.status === 'in development' && (
+                          <span class="tag">In development</span>
+                        )}
+                      </span>
+                      <span class="integration-tile__text">{entry.summary}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </section>
+  <Blocks
+    prefix="integrations"
+    bandOffset={1}
+    blocks={[
+      {
+        kind: 'grid',
+        eyebrow: 'How it works',
+        title: 'Add a key once, choose the tools per agent',
+        items: [
+          {
+            icon: 'shield',
+            title: 'Checked before you save',
+            text: 'A key is tested against the service before it is stored, so a typo shows up straight away.',
+          },
+          {
+            icon: 'lock',
+            title: 'The agent never sees the key',
+            text: 'Agents call tools by name. The server adds the key, so it never appears in a prompt or a log.',
+          },
+          {
+            icon: 'file',
+            title: 'Every call is in the run',
+            text: 'Each tool call is written to the agent run with its input and result, for review afterwards.',
+          },
+        ],
+      },
+      {
+        kind: 'split',
+        eyebrow: 'Missing a service?',
+        title: 'Connect a service that is not on the list',
+        text: 'Describe the service and what agents should do with it. The form is shown as an interface only: sending is not available in this reconstruction.',
+        points: ['No account needed to browse', 'No data leaves the page'],
+        link: '/integrations/submit',
+      },
+      {
+        kind: 'faq',
+        title: 'Integration questions',
+        items: [
+          {
+            q: 'Do integrations work in this reconstruction?',
+            a: 'No. The pages describe how integrations would work. No service is contacted and no key can be entered.',
+          },
+          {
+            q: 'Which plan includes which integration?',
+            a: 'Each tile shows its plan. Plans are synthetic demonstration content, there is nothing to buy.',
+          },
+          {
+            q: 'Can an agent write to a service?',
+            a: 'Only with tools that are marked as write tools and turned on for that agent. Read tools are listed separately on every integration page.',
+          },
+        ],
+      },
+    ]}
+  />
+</PageLayout>

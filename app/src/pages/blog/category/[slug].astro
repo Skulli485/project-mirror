@@ -1,0 +1,19 @@
+---
+// P-036: one list per blog category.
+import type { GetStaticPaths } from 'astro';
+import BlogList from '../../../components/editorial/BlogList.astro';
+import { blogCategories } from '../../../data/blog.ts';
+import { sortedPosts } from '../../../data/blog-posts.ts';
+
+export const getStaticPaths = (() =>
+  blogCategories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category: category.slug },
+  }))) satisfies GetStaticPaths;
+
+const { category } = Astro.props;
+const all = await sortedPosts();
+const posts = all.filter((post) => post.data.category === category);
+---
+
+<BlogList {posts} {all} page={1} pages={1} {category} />

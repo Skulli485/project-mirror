@@ -1,0 +1,47 @@
+---
+// Shared marquee track (C-LANG-01, C-CHG-02). The list is rendered twice; the copy is aria-hidden
+// and not focusable, so assistive technology reads each item once. CSS translates the track by
+// -50 % over the token duration, pauses on hover/focus-within and stops under reduced motion.
+// Auftrag 015 (ADR-013, WCAG 2.2.2): a small pause/resume button next to the track pauses the loop
+// until the visitor resumes it; leaving the band never resumes an explicit pause. The button sits
+// outside [data-marquee] and is hidden under reduced motion (nothing moves then).
+import { Pause, Play } from '@lucide/astro';
+
+interface Props {
+  items: readonly string[];
+  label: string;
+  speed: 'languages' | 'changelog';
+  /** Short noun for the control label, e.g. "language list". */
+  subject: string;
+  class?: string;
+}
+const { items, label, speed, subject, class: className } = Astro.props;
+---
+
+<div class:list={['marquee-shell', `marquee-shell--${speed}`, className]} data-marquee-shell>
+  <div class:list={['marquee', `marquee--${speed}`]} data-marquee>
+    <div class="marquee__track">
+      <ul class="marquee__list" aria-label={label}>
+        {items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <ul class="marquee__list" aria-hidden="true" data-marquee-copy>
+        {items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <button
+    type="button"
+    class="marquee-toggle"
+    data-marquee-toggle
+    data-subject={subject}
+    aria-label={`Pause scrolling ${subject}`}
+    title={`Pause scrolling ${subject}`}
+  >
+    <Pause size={12} aria-hidden="true" data-marquee-pause-icon />
+    <Play size={12} aria-hidden="true" data-marquee-play-icon />
+  </button>
+</div>

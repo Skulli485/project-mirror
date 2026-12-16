@@ -1,0 +1,10 @@
+---
+// S6 (Auftrag 017-B): shared Mira shapes, rendered once per page. Every illustration references
+// them via <use href="#mira-shape-…">, so ids stay unique however many figures are on the page.
+// Not display:none – clip paths and <use> targets must stay renderable.
+import { spriteDefs } from '../../illustrations/mira-rig.ts';
+---
+
+<svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs set:html={spriteDefs} />
+</svg>

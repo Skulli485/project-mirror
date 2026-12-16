@@ -1,0 +1,52 @@
+---
+import { Bot, CircleCheckBig, GitBranch, Play, RotateCcw, Save, Zap } from '@lucide/astro';
+import AppFrame from './AppFrame.astro';
+---
+
+<AppFrame eyebrow="Workflow · Enabled" title="Incident response draft">
+  <div class="workflow">
+    <div class="workflow-actions">
+      <span>Run history</span>
+      <button type="button" tabindex="-1">
+        <Play size={14} /> Run
+      </button>
+      <button type="button" tabindex="-1">
+        <Save size={14} /> Save
+      </button>
+    </div>
+    <div class="workflow-canvas">
+      <div class="workflow-node">
+        <i>
+          <Zap size={16} />
+        </i>
+        <span>
+          <small>Trigger</small>
+          <strong>Issue moves to Todo</strong>
+        </span>
+      </div>
+      <b class="workflow-line"></b>
+      <div class="workflow-node">
+        <i>
+          <Bot size={16} />
+        </i>
+        <span>
+          <small>Scribe</small>
+          <strong>Draft a response</strong>
+        </span>
+      </div>
+      <b class="workflow-line"></b>
+      <div class="workflow-node">
+        <i>
+          <CircleCheckBig size={16} />
+        </i>
+        <span>
+          <small>Checker</small>
+          <strong>Validate against policy</strong>
+        </span>
+      </div>
+      <div class="workflow-return">
+        <GitBranch size={13} /> If review fails <RotateCcw size={13} /> retry twice
+      </div>
+    </div>
+  </div>
+</AppFrame>

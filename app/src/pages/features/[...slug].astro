@@ -1,0 +1,16 @@
+---
+// T-FEATURE: ten feature pages from data/features.ts (incl. the nested agents/analytics page).
+import type { GetStaticPaths } from 'astro';
+import MarketingPage from '../../components/page/MarketingPage.astro';
+import { featurePages } from '../../data/features.ts';
+
+export const getStaticPaths = (() =>
+  featurePages.map((page) => ({
+    params: { slug: page.route.replace('/features/', '') },
+    props: { page },
+  }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<MarketingPage page={page} />

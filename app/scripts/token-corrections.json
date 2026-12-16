@@ -1,0 +1,28 @@
+{
+  "$comment": "Implementation corrections applied by generate-tokens.mjs on top of app/design/design-tokens.json. The token source keeps its original Phase-02 values unchanged; the refs name raw measurement files of the private development repository (not published). Each entry replaces one theme facet of one token and names the raw measurement it was taken from. Auftrag 016, DL-064 and DL-036.",
+  "corrections": [
+    {
+      "token": "shadow.popover",
+      "theme": "dark",
+      "value": "0 0 0 1px rgb(255 255 255 / 0.1), inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 8px 16px rgb(0 0 0 / 0.5), 0 24px 48px rgb(0 0 0 / 0.7), 0 48px 120px 16px rgb(0 0 0 / 0.85)",
+      "reason": "DL-064: the token source holds an abbreviated prose note instead of a value for the dark facet ('… (dunkle Ebenen, siehe raw/theme-pairs-desktop.json)'); the generator emitted it verbatim and browsers dropped the declaration.",
+      "status": "MEASURED",
+      "measured": "rgba(255, 255, 255, 0.1) 0px 0px 0px 1px, rgba(255, 255, 255, 0.08) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.5) 0px 8px 16px 0px, rgba(0, 0, 0, 0.7) 0px 24px 48px 0px, rgba(0, 0, 0, 0.85) 0px 48px 120px 16px",
+      "refs": [
+        "reference/analysis/design/raw/theme-pairs-desktop.json",
+        "reference/analysis/design/raw/tokens/desktop-dark.json /sections/1/values/shadow/8/v (identical in laptop, desktop-xl, tablet-landscape and tablet-portrait dark)"
+      ]
+    },
+    {
+      "token": "shadow.drop-icon",
+      "theme": "dark",
+      "value": "drop-shadow(0 10px 20px rgb(0 0 0 / 0.5))",
+      "reason": "DL-036: the token source only carries the light value; the dark theme inherited the light shadow.",
+      "status": "MEASURED",
+      "measured": "drop-shadow(rgba(0, 0, 0, 0.5) 0px 10px 20px)",
+      "refs": [
+        "reference/analysis/design/raw/tokens/desktop-dark.json /sections/0/values/filter/0/v (same pointer as the light value drop-shadow(rgba(19, 20, 23, 0.12) 0px 8px 16px) in desktop-light.json; identical in all seven dark viewports)"
+      ]
+    }
+  ]
+}

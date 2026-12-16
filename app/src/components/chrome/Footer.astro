@@ -1,0 +1,84 @@
+---
+// S13 · C-FTR-01 CTA band, C-FTR-02 five link columns (5 → 3 → 2), C-FTR-03 legal row.
+// S6 (Auftrag 017-B): C-FTR-04 closing scene "Release Train" (A-CNV-12) below the legal row.
+// Auftrag 015 (S4): "Cookie settings" is a button that reopens the local consent notice (C-GLB-03).
+// Auftrag 019: every link comes from the central route table (data/routes.ts, DL-061 closed).
+// Targets without a page in the reconstruction (login area, external services) are labelled
+// text, not links.
+import { ArrowRight, MessagesSquare, Rss } from '@lucide/astro';
+import FooterScene from '../art/FooterScene.astro';
+import { footerTargetIds } from '../../data/routes.ts';
+import { footerColumns } from '../sections/content';
+import LogoMark from '../primitives/LogoMark.astro';
+import NavLink from '../primitives/NavLink.astro';
+---
+
+<footer class="site-footer" data-section="footer">
+  <div class="site-footer__inner">
+    <div class="footer-cta reveal">
+      <LogoMark class="footer-cta__mark" />
+      <h2 class="footer-cta__claim">
+        <span>Agents carry the routine.</span>
+        <span>Your team makes the calls.</span>
+      </h2>
+      <div class="footer-cta__actions">
+        <a class="button button--primary" href="/#demo">
+          <span>Try the preview</span>
+        </a>
+        <NavLink id="self-hosted" class="button button--inverse">
+          Self-host
+          <ArrowRight size={16} aria-hidden="true" />
+        </NavLink>
+      </div>
+    </div>
+
+    <nav class="footer-links" aria-label="Footer">
+      {footerColumns.map((column) => (
+        <div class="footer-links__col">
+          <h2>{column.title}</h2>
+          <ul>
+            {column.links.map((link, index) => (
+              <li>
+                <NavLink id={footerTargetIds[column.title]?.[index] ?? ''} label={link} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+
+    <div class="footer-legal">
+      <p>
+        © 2026 Project Mirror · independent vibe-coding demonstration with synthetic content, not a
+        commercial product and not affiliated with any other company or website ·{' '}
+        <a href="/licenses/third-party-notices.txt">Licenses</a>
+      </p>
+      <ul>
+        <li>
+          <NavLink id="privacy" />
+        </li>
+        <li>
+          <NavLink id="terms" />
+        </li>
+        <li>
+          <button type="button" class="footer-legal__button" data-consent-open>
+            Cookie settings
+          </button>
+        </li>
+        <li>
+          <NavLink id="feed" class="footer-legal__icon">
+            <Rss size={16} aria-hidden="true" />
+            <span class="sr-only">Release feed (RSS)</span>
+          </NavLink>
+        </li>
+        <li>
+          <NavLink id="community" class="footer-legal__icon" compact>
+            <MessagesSquare size={16} aria-hidden="true" />
+            <span class="sr-only">Community</span>
+          </NavLink>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <FooterScene />
+</footer>

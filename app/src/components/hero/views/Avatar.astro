@@ -1,0 +1,12 @@
+---
+interface Props {
+  initials: string;
+  label: string;
+  tone?: string;
+}
+const { initials, label, tone = 'violet' } = Astro.props;
+---
+
+<span class="demo-avatar" data-tone={tone} aria-label={label}>
+  {initials}
+</span>

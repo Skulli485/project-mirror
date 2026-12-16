@@ -1,0 +1,120 @@
+---
+import NavLink from '../primitives/NavLink.astro';
+// S05 · C-TEAM-01 founder quote, C-TEAM-02 "Trusted by" row, C-TEAM-03 testimonial carousel.
+// Auftrag 015 (S4): Previous/Next buttons scroll the native track by whole cards (MEASURED 1160 px
+// at 1440 px), are aria-disabled at the edges and announce the visible range. No autoplay
+// (MEASURED). The track stays a focusable, natively scrollable region (touch, trackpad, arrows).
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import Avatar from './Avatar.astro';
+import Vignette from '../art/Vignette.astro';
+import { founderQuote, teams, testimonials } from './content';
+
+// Auftrag 016 (S5, REQ-SEC-03, AN-SCROLL-02): the statement brightens word by word while it
+// scrolls through the viewport. Screen readers get the full sentence once (.statement__text);
+// the animated word spans are aria-hidden, so nothing is announced word by word.
+const statementWords = `“${founderQuote.text}”`.split(/\s+/);
+---
+
+<section
+  class="section section--teams"
+  aria-labelledby="teams-title"
+  data-section="teams"
+  data-carousel
+>
+  <div class="section-container">
+    <h2 id="teams-title" class="sr-only">
+      Teams using Project Mirror
+    </h2>
+    <figure
+      class="pull-quote statement"
+      style={`--word-count: ${statementWords.length}`}
+      data-statement
+    >
+      <blockquote>
+        <p>
+          <span class="statement__text">“{founderQuote.text}”</span>
+          <span class="statement__words" aria-hidden="true">
+            {statementWords.map((word, index) => (
+              <>
+                <span class="statement__word" style={`--word-index: ${index}`}>
+                  {word}
+                </span>{' '}
+              </>
+            ))}
+          </span>
+        </p>
+      </blockquote>
+      <figcaption class="quote-author">
+        <Avatar initials={founderQuote.initials} size={22} />
+        <span class="quote-author__name">{founderQuote.name}</span>
+        <span class="quote-author__meta">{founderQuote.role}</span>
+      </figcaption>
+    </figure>
+
+    <div class="trusted-row reveal">
+      <Vignette name="teams" />
+      <div>
+        <p class="trusted-row__label">Trusted by</p>
+        <NavLink id="team-stories" class="text-link" />
+      </div>
+      <ul class="trusted-row__logos" aria-label="Example teams">
+        {teams.map((team) => (
+          <li>{team}</li>
+        ))}
+      </ul>
+      <div class="carousel-controls" data-carousel-controls>
+        <button
+          type="button"
+          class="carousel-button"
+          aria-controls="testimonial-track"
+          aria-disabled="true"
+          data-carousel-prev
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span class="sr-only">Previous stories</span>
+        </button>
+        <button
+          type="button"
+          class="carousel-button"
+          aria-controls="testimonial-track"
+          data-carousel-next
+        >
+          <ArrowRight size={16} aria-hidden="true" />
+          <span class="sr-only">Next stories</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="testimonial-track"
+    class="testimonial-track reveal"
+    role="region"
+    aria-label="Customer stories"
+    tabindex="0"
+    data-carousel-track
+  >
+    <ul class="testimonial-track__list">
+      {testimonials.map((item) => (
+        <li class="testimonial" data-carousel-item>
+          <span class="testimonial__org">{item.org}</span>
+          <blockquote class="testimonial__quote">
+            <p>“{item.text}”</p>
+          </blockquote>
+          <p class="testimonial__person">
+            <Avatar initials={item.initials} size={40} />
+            <span>
+              <strong>{item.name}</strong>
+              <small>{item.role}</small>
+            </span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <p class="section-container synthetic-note">
+    Example teams, stories and quotes written for this demonstration; people and organisations are
+    fictional.
+  </p>
+  <p class="sr-only" aria-live="polite" data-carousel-status></p>
+</section>

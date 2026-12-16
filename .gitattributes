@@ -1,0 +1,7 @@
+# Keep LF line endings on every platform: Prettier and the token check (npm run check) compare
+# files byte for byte.
+* text=auto eol=lf
+
+*.png binary
+*.webp binary
+*.woff2 binary

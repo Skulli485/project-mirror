@@ -1,0 +1,45 @@
+---
+import { Ellipsis, Plus } from '@lucide/astro';
+import AppFrame from './AppFrame.astro';
+const schedules = [
+  ['Daily triage', 'Sorter', 'Weekdays · 08:30', 'Tomorrow', 'Successful'],
+  ['Weekly summary', 'Scribe', 'Friday · 15:00', 'Fri, 15:00', 'Successful'],
+  ['Review handoff', 'Checker', 'On status change', 'Waiting', 'Successful'],
+  ['Dependency scan', 'Builder', 'Monthly · day 1', 'Dec 1', 'Paused'],
+];
+---
+
+<AppFrame eyebrow="Automation" title="Schedules">
+  <div class="schedules">
+    <div class="schedules__intro">
+      <p>Run useful maintenance at a calm, predictable cadence.</p>
+      <button type="button" tabindex="-1">
+        <Plus size={14} /> New schedule
+      </button>
+    </div>
+    <div class="schedule-table">
+      <div class="schedule-row schedule-head">
+        <span>Task</span>
+        <span>Agent</span>
+        <span>Cadence</span>
+        <span>Next run</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+      {schedules.map((row) => (
+        <div class="schedule-row">
+          {row.map((cell, index) =>
+            index === 4 ? (
+              <span class:list={['run-status', { 'is-paused': cell === 'Paused' }]}>{cell}</span>
+            ) : (
+              <span>{cell}</span>
+            ),
+          )}
+          <button type="button" tabindex="-1">
+            <Ellipsis size={15} />
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+</AppFrame>
